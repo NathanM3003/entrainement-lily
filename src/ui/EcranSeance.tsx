@@ -293,32 +293,45 @@ function Echauffement({
 const RESSENTIS = { 'trop-dur': 'Trop dur', 'trop-facile': 'Trop facile', aime: "J'aime", 'aime-pas': "Je n'aime pas" } as const;
 type Ressenti = keyof typeof RESSENTIS;
 
-/** Ressenti et commentaire sur un exercice : ils servent à adapter le programme plus tard. */
+/**
+ * Ressenti et commentaire sur un exercice : ils servent à adapter le programme plus tard.
+ * Repliés par défaut : on ne les ouvre que si quelque chose sort de l'ordinaire.
+ */
 function Avis({ valeur, onChange }: { valeur: ResultatExercice; onChange: (r: ResultatExercice) => void }) {
-  const [ouvert, setOuvert] = useState(!!valeur.avis?.commentaire);
   const avis = valeur.avis ?? {};
+  const [ouvert, setOuvert] = useState(!!(avis.ressenti || avis.commentaire));
+  if (!ouvert) {
+    return (
+      <div className="avis-exercice">
+        <button type="button" className="discret" aria-expanded={false} onClick={() => setOuvert(true)}>
+          Un commentaire ?
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="avis-exercice">
+      <p className="petit">Seulement si quelque chose sort de l'ordinaire. Si c'était normal, ne touche à rien.</p>
       <div className="segments petit-segments" role="group" aria-label="Ton ressenti">
         {(Object.keys(RESSENTIS) as Ressenti[]).map((r) => (
           <button key={r} type="button" aria-pressed={avis.ressenti === r} onClick={() => onChange({ ...valeur, avis: { ...avis, ressenti: avis.ressenti === r ? undefined : r } })}>
             {RESSENTIS[r]}
           </button>
         ))}
-        <button type="button" className="discret" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>
-          Note
-        </button>
       </div>
-      {ouvert && (
-        <label className="champ champ-texte">
-          <span className="champ-label">Ta note sur cet exercice</span>
-          <textarea
-            rows={2}
-            defaultValue={avis.commentaire ?? ''}
-            placeholder="Trop lourd, douleur, à changer…"
-            onBlur={(e) => e.target.value !== (avis.commentaire ?? '') && onChange({ ...valeur, avis: { ...avis, commentaire: e.target.value } })}
-          />
-        </label>
+      <label className="champ champ-texte">
+        <span className="champ-label">Ta note sur cet exercice (facultatif)</span>
+        <textarea
+          rows={2}
+          defaultValue={avis.commentaire ?? ''}
+          placeholder="Trop lourd, douleur, à changer…"
+          onBlur={(e) => e.target.value !== (avis.commentaire ?? '') && onChange({ ...valeur, avis: { ...avis, commentaire: e.target.value } })}
+        />
+      </label>
+      {!avis.ressenti && !avis.commentaire && (
+        <button type="button" className="discret" aria-expanded onClick={() => setOuvert(false)}>
+          Fermer
+        </button>
       )}
     </div>
   );
