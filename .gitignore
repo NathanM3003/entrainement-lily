@@ -5,3 +5,6 @@ dev-dist/
 *.local
 coverage/
 *.pkg
+
+# Sauvegardes de la sportive : données personnelles, jamais publiées
+Sauvegardes/
