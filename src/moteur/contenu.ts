@@ -1227,7 +1227,7 @@ function ajusterProgression(items: Item[], ctx: Ctx): Item[] {
   if (etat.vitesseMaxEnPauseJusquau && ctx.seance.date <= etat.vitesseMaxEnPauseJusquau) {
     const avant = resultat.length;
     resultat = resultat.filter((it) => it.p.role !== 'vitesse-max' && it.p.id !== 'V3');
-    if (resultat.length < avant || ctx.seance.type === 'A' || ctx.seance.type === 'U') {
+    if (resultat.length < avant || ctx.seance.type === 'A' || (ctx.seance.type === 'U' && ctx.lieu === 'piste')) {
       ctx.messages.push(`Tension récente derrière la cuisse ou le genou : pas de V3 ni de vitesse maximale jusqu'au ${dateCourte(etat.vitesseMaxEnPauseJusquau)}. F10 et M10 restent.`);
     }
   }

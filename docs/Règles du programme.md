@@ -201,6 +201,7 @@ Chaque exercice a une date « Dès » dans la banque. L'app le débloque automat
 7. Si les jours choisis ne permettent pas de respecter les règles, l'app transforme une séance (par exemple C en version sans course) et l'explique à Lily.
 8. Si Lily donne moins de jours que de séances, l'app réduit le nombre de séances et le lui dit.
 9. *Ajouté le 18 novembre 2026 :* pour chaque jour, Lily peut indiquer « gym », « piste » ou « les deux » (par défaut). L'app conseille 1 séance sur la piste et les autres au gym. A et les tests de course vont sur un jour de piste ; B, D et la journée 1 sur un jour de gym ; C va au gym, ou en version piste si les jours l'imposent. Si les jours « piste seulement » empêchent B, C (version piste) la remplace.
+10. *Ajouté le 8 décembre 2026 (demande de Lily) :* au gym, le bas du corps passe avant le haut du corps. S'il n'y a pas de séance de jambes au gym dans la semaine, une séance de haut du corps au gym devient « force complète ». Voir la section 7, « Ajouts du 8 décembre 2026 ».
 
 **Exemples :**
 - **1 match (mercredi), 3 séances :** lundi A, mercredi match, jeudi C sans course, samedi B.
@@ -845,3 +846,12 @@ Le gym n'a pas de piste. Proposition faite à Lily, puis ses réponses :
 
 - **Fautes de frappe dans les charges :** une charge à plus de 1,5 fois ou à moins de la moitié de la charge prévue (ou à plus de 150 kg quand rien n'était prévu, comme aux tests de la journée 1) est sans doute une faute de frappe. L'app demande de vérifier. Tant que Lily ne confirme pas (« C'est bien ça »), ce chiffre ne compte ni pour la progression, ni pour le maximum estimé, ni pour les records.
 - **Essai de F17 en Fondation C :** F17 y prend la place de « F13 ou F17 ». S'il n'est pas gardé, c'est F13 qui le remplace (F16 est déjà dans la séance).
+
+### Ajouts du 8 décembre 2026 (demande de Lily)
+
+- **Au gym, le bas du corps d'abord.** Les matchs de frisbee sont courts : ils ne suffisent pas comme travail du bas du corps. Le haut du corps passe après.
+  - Si aucune séance de la semaine au gym ne travaille les jambes (pas de séance « sauts et force », ni de force complète, ni de tests), une séance de haut du corps au gym (D d'abord, sinon C) devient **« force complète »** : squat (F1), squat bulgare (F7), ischios (F10), puis tirage (F16) et développé (F14), comme la séance unique au gym. C'est moitié bas, moitié haut du corps, le bas du corps en premier.
+  - Elle compte comme une charge **moyenne** pour les jambes (pas de sauts ni de course). Elle peut tomber **la veille ou le lendemain d'un match**, ce que Lily accepte.
+  - Jamais le jour d'un match, ni dans les 48 h avant un tournoi ou le début de la saison, ni pendant la récupération après un tournoi.
+  - Pas pendant l'affûtage, ni la semaine d'un tournoi (version courte, rien de nouveau).
+  - Quand Lily va au gym plusieurs fois et qu'une séance travaille déjà les jambes, rien ne change : les autres séances de gym peuvent être du haut du corps.

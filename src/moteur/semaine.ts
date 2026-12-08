@@ -434,6 +434,46 @@ function compositions(semaine: Semaine, base: Modele[], k: number, joursPiste: b
   });
 }
 
+// ---------- Au gym, le bas du corps d'abord (décision de Lily, 8 décembre 2026) ----------
+
+/** Une séance de force complète peut aller ce jour-là : pas un jour de match, ni près d'un tournoi ou du début de la saison. */
+function permisForceComplete(date: DateISO, ctx: Contexte): boolean {
+  if (ctx.joursMatch.has(date) || ctx.joursRecuperation.has(date)) return false;
+  return !ctx.debutsTournoi.some((t) => {
+    const ecart = ecartJours(date, t);
+    return ecart >= 0 && ecart <= 2;
+  });
+}
+
+/**
+ * Le frisbee (des petits matchs) ne suffit pas comme travail du bas du corps : si aucune séance de la semaine
+ * au gym ne travaille les jambes (pas de B, ni de force complète, ni de tests), une séance de haut du corps au gym
+ * (D d'abord, sinon C) devient « force complète » : squat, squat bulgare, ischios, puis tirage et développé.
+ * Elle peut tomber la veille ou le lendemain d'un match (charge moyenne, sans sauts ni course),
+ * mais jamais le jour d'un match, ni dans les 48 h avant un tournoi ou pendant la récupération qui suit.
+ * Pas pendant l'affûtage, ni la semaine d'un tournoi (version courte, sans rien de nouveau).
+ */
+function basDuCorpsAuGym(placements: Placement[], fixes: Placement[], ctx: Contexte, messages: string[]): Placement[] {
+  if (ctx.phase === 'affutage') return placements;
+  const gym = placements.filter((p) => p.lieu === 'gym');
+  const jambes = (p: Placement) => p.mod.type === 'B' || p.mod.type === 'U' || p.mod.test?.type === 'journee1';
+  if (gym.length === 0 || gym.some(jambes)) return placements;
+  const candidates = gym
+    .filter((p) => !fixes.includes(p) && !p.mod.test && (p.mod.type === 'C' || p.mod.type === 'D') && permisForceComplete(p.date, ctx))
+    .sort((a, b) => (a.mod.type === b.mod.type ? distanceAuMatchLePlusProche(b.date, ctx) - distanceAuMatchLePlusProche(a.date, ctx) : a.mod.type === 'D' ? -1 : 1));
+  const choisie = candidates[0];
+  if (!choisie) return placements;
+  messages.push(
+    `Aucune séance de jambes au gym cette semaine : la séance du ${dateCourteSemaine(choisie.date)} devient « force complète » (bas du corps d'abord, puis un peu de haut du corps). Les matchs ne suffisent pas pour le bas du corps.`,
+  );
+  return placements.map((p) =>
+    p === choisie ? { ...p, mod: { type: 'U' as const, deuxSeances: false }, variante: 'normale' as const, charge: 'moyenne' as const, course: false, lieuDeRechange: false } : p,
+  );
+}
+
+const JOURS_SEMAINE = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const dateCourteSemaine = (d: DateISO) => JOURS_SEMAINE[new Date(`${d}T00:00:00Z`).getUTCDay()]!;
+
 // ---------- Point d'entrée ----------
 
 /**
@@ -619,6 +659,8 @@ export function planifierSemaine(
       `Les jours choisis ne permettent pas ${retirees.length > 1 ? `les séances ${retirees.join(' et ')}` : `la séance ${retirees[0]}`} en respectant les règles (matchs, repos, tibias).${aLaPlace}`,
     );
   }
+
+  if (!semaine.tournoi) placements = basDuCorpsAuGym(placements, fixes, ctx, messages);
 
   const seances: SeancePlanifiee[] = placements
     .map((p) => faites.find((f) => f.date === p.date && fixes.includes(p)) ?? ({

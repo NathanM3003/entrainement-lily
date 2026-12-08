@@ -324,3 +324,36 @@ describe('changer une semaine en cours de route (section 4)', () => {
     expect(p.seances.length).toBe(3);
   });
 });
+
+describe('au gym, le bas du corps d’abord (décision de Lily, 8 décembre 2026)', () => {
+  // S8 : 4 contre 4 le mercredi 13 janvier, plus un match déclaré le jeudi 14.
+  const deuxMatchs = { matchsSupplementaires: ['2027-01-14'] };
+  const resume = (p: PlanSemaine) => p.seances.map((s) => `${s.date} ${s.type} ${s.lieu} ${s.charge}`);
+
+  it('2 matchs et un seul jour possible pour les jambes : la séance de haut du corps au gym devient « force complète »', () => {
+    const p = planifierSemaine(cal, 8, { nbSeances: 3, joursDisponibles: ['2027-01-12', '2027-01-15', '2027-01-17'], ...deuxMatchs });
+    const gym = p.seances.filter((s) => s.lieu === 'gym');
+    expect(gym.some((s) => s.type === 'B' || s.type === 'U')).toBe(true);
+    const fc = p.seances.find((s) => s.type === 'U')!;
+    expect(fc.libelle).toBe('Force complète');
+    expect(fc.charge).toBe('moyenne');
+    expect(p.messages.some((m) => m.includes('devient « force complète »'))).toBe(true);
+    expect(resume(p)).toEqual(["2027-01-12 U gym moyenne", "2027-01-17 A piste elevee"]);
+  });
+
+  it('une semaine avec une séance B au gym ne change pas', () => {
+    const p = planifierSemaine(cal, 8, { nbSeances: 3, joursDisponibles: tousLesJours(8), ...deuxMatchs });
+    expect(p.seances.some((s) => s.type === 'B')).toBe(true);
+    expect(p.seances.some((s) => s.type === 'U')).toBe(false);
+  });
+
+  it('jamais le jour d’un match', () => {
+    const p = planifierSemaine(cal, 8, { nbSeances: 2, joursDisponibles: ['2027-01-11', '2027-01-13'], ...deuxMatchs });
+    expect(p.seances.find((s) => s.date === '2027-01-13')?.type).not.toBe('U');
+  });
+
+  it('pas pendant une semaine de tournoi', () => {
+    const p = planifierSemaine(cal, 9, { nbSeances: 4, joursDisponibles: tousLesJours(9) }, [{ date: '2027-01-17', charge: 'elevee', course: false }]);
+    expect(p.seances.some((s) => s.type === 'U')).toBe(false);
+  });
+});
