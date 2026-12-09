@@ -113,13 +113,28 @@ describe('placement des séances', () => {
     expect(p.messages).toEqual(['Séance « haut du corps et course » en version sans course (vélo ou rameur) : elle tombe à cause des jours choisis.']);
   });
 
-  it('retire une séance quand les jours ne permettent pas de respecter les règles, et le dit', () => {
-    // Deux jours de suite en Fondation : les 2 séances sont chargées, elles ne peuvent pas se suivre.
+  it('garde les 2 séances quand les jours se suivent : la seconde est plus légère pour les jambes', () => {
+    // Deux jours de suite en Fondation : A et B sont chargées, elles ne peuvent pas se suivre.
     const p = planifierSemaine(cal, 3, { nbSeances: 2, joursDisponibles: ['2026-12-07', '2026-12-08'] });
-    expect(p.seances).toMatchObject([{ type: 'U' }]);
-    expect(p.messages).toEqual([
-      'Les jours choisis ne permettent que 1 séance en respectant les règles (matchs, repos, tibias) : une seule séance, sur la piste cette semaine.',
-    ]);
+    expect(p.seances.map((s) => `${s.date} ${s.type} ${s.charge}`)).toEqual(['2026-12-07 A elevee', '2026-12-08 U moyenne']);
+    expect(p.seances[1]!.libelle).toBe('Force complète');
+  });
+
+  it('garde toujours le nombre de séances demandé (décision du 8 décembre 2026)', () => {
+    for (let n = 1; n <= 16; n++) {
+      const s = cal.semaines[n - 1]!;
+      const plafond = s.tournoi || joursEntre(s.debut, s.fin).every((j) => s.joursAlleges.includes(j)) ? 2 : 4;
+      for (let k = 1; k <= 4; k++) {
+        const p = planifierSemaine(cal, n, { nbSeances: k, joursDisponibles: tousLesJours(n) });
+        expect(p.seances.length, `S${n}, ${k} séances`).toBe(Math.min(k, plafond));
+      }
+    }
+  });
+
+  it('seul jour possible 2 jours après un tournoi : la séance est gardée, avec un conseil', () => {
+    const p = planifierSemaine(cal, 10, { nbSeances: 3, joursDisponibles: ['2027-01-25', '2027-01-26', '2027-01-27'] });
+    expect(p.seances).toHaveLength(3);
+    expect(p.messages.some((m) => m.includes("c'est le seul jour possible, alors elle est gardée"))).toBe(true);
   });
 
   it('ne met une séance le jour du match qu’en dernier recours, en charge faible', () => {
@@ -332,13 +347,11 @@ describe('au gym, le bas du corps d’abord (décision de Lily, 8 décembre 2026
 
   it('2 matchs et un seul jour possible pour les jambes : la séance de haut du corps au gym devient « force complète »', () => {
     const p = planifierSemaine(cal, 8, { nbSeances: 3, joursDisponibles: ['2027-01-12', '2027-01-15', '2027-01-17'], ...deuxMatchs });
-    const gym = p.seances.filter((s) => s.lieu === 'gym');
-    expect(gym.some((s) => s.type === 'B' || s.type === 'U')).toBe(true);
     const fc = p.seances.find((s) => s.type === 'U')!;
     expect(fc.libelle).toBe('Force complète');
     expect(fc.charge).toBe('moyenne');
     expect(p.messages.some((m) => m.includes('devient « force complète »'))).toBe(true);
-    expect(resume(p)).toEqual(["2027-01-12 U gym moyenne", "2027-01-17 A piste elevee"]);
+    expect(resume(p)).toEqual(['2027-01-12 U gym moyenne', '2027-01-15 C gym faible', '2027-01-17 A piste elevee']);
   });
 
   it('une semaine avec une séance B au gym ne change pas', () => {
@@ -347,9 +360,12 @@ describe('au gym, le bas du corps d’abord (décision de Lily, 8 décembre 2026
     expect(p.seances.some((s) => s.type === 'U')).toBe(false);
   });
 
-  it('jamais le jour d’un match', () => {
-    const p = planifierSemaine(cal, 8, { nbSeances: 2, joursDisponibles: ['2027-01-11', '2027-01-13'], ...deuxMatchs });
-    expect(p.seances.find((s) => s.date === '2027-01-13')?.type).not.toBe('U');
+  it('le jour d’un match seulement si c’est le seul jour au gym, avec un conseil', () => {
+    const seul = planifierSemaine(cal, 8, { nbSeances: 2, joursDisponibles: ['2027-01-11', '2027-01-13'], ...deuxMatchs });
+    expect(seul.seances.find((s) => s.date === '2027-01-13')?.type).toBe('U');
+    expect(seul.messages).toContain("Elle tombe le jour du match : c'est ton seul jour au gym, alors elle est gardée. Écoute tes jambes : baisse les charges si elles sont lourdes.");
+    const autre = planifierSemaine(cal, 8, { nbSeances: 3, joursDisponibles: ['2027-01-11', '2027-01-12', '2027-01-13'], ...deuxMatchs });
+    expect(autre.seances.find((s) => s.date === '2027-01-13')?.type).not.toBe('U');
   });
 
   it('pas pendant une semaine de tournoi', () => {

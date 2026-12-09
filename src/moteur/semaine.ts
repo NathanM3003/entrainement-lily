@@ -5,7 +5,8 @@
 //
 // Méthode : on essaie toutes les façons de placer les séances sur les jours disponibles
 // (au plus 7 × 6 × 5 × 4 cas), on garde celles qui respectent les règles et on choisit la meilleure.
-// Si aucune ne marche, on refait le calcul avec une séance de moins (section 4, « Retrait »).
+// Lily garde toujours le nombre de séances demandé (décision du 8 décembre 2026) : si aucune ne marche,
+// on remplace des séances par des plus légères, puis, en dernier recours, on accepte le moins d'entorses possible.
 
 import { ajouterJours, ecartJours, joursEntre, type DateISO } from './dates';
 import type { Calendrier, Evenement, Phase, RetestPrevu, Semaine, TypeRetest } from './types';
@@ -252,50 +253,66 @@ interface Contexte {
 
 const POIDS_CHARGE: Record<Charge, number> = { elevee: 3, moyenne: 2, faible: 1 };
 
-/** Règles de placement qui ne se négocient pas. Renvoie true si le placement est permis. */
-function respecteLesRegles(placements: Placement[], ctx: Contexte, fixes: ReadonlySet<Placement> = new Set()): boolean {
+/** Une entorse aux règles de placement : où, pourquoi et à quel point (plus c'est lourd, plus on l'évite). */
+interface Infraction {
+  date: DateISO;
+  raison: 'match' | 'veille-match' | 'lendemain-match' | 'recuperation' | 'avant-tournoi' | 'charges-de-suite' | 'courses-de-suite' | 'repos';
+  poids: number;
+}
+
+/**
+ * Règles de placement (section 3). Renvoie les entorses du placement : aucune si tout est respecté.
+ * Quand les jours donnés par Lily ne permettent aucun placement sans entorse, elle garde quand même
+ * ses séances (décision du 8 décembre 2026) : on choisit alors le placement avec le moins d'entorses.
+ */
+function infractions(placements: Placement[], ctx: Contexte, fixes: ReadonlySet<Placement> = new Set()): Infraction[] {
+  const liste: Infraction[] = [];
   const parDate = new Map<DateISO, { charge: Charge; course: boolean }>(placements.map((p) => [p.date, p]));
+  const deSuite = (date: DateISO, a: { charge: Charge; course: boolean }, b: { charge: Charge; course: boolean }) => {
+    if (a.charge === 'elevee' && b.charge === 'elevee') liste.push({ date, raison: 'charges-de-suite', poids: 2 }); // jamais 2 jours chargés de suite
+    if (a.course && b.course) liste.push({ date, raison: 'courses-de-suite', poids: 2 }); // jamais 2 jours de course de suite (tibias)
+  };
 
   // Le dimanche précédent compte pour le lundi : pas 2 jours chargés ni 2 jours de course de suite.
   for (const a of ctx.anterieures) {
-    const suivante = parDate.get(ajouterJours(a.date, 1));
-    if (suivante && ((a.charge === 'elevee' && suivante.charge === 'elevee') || (a.course && suivante.course))) return false;
+    const lendemain = ajouterJours(a.date, 1);
+    const suivante = parDate.get(lendemain);
+    if (suivante) deSuite(lendemain, a, suivante);
   }
 
   for (const p of placements) {
     const veille = ajouterJours(p.date, -1);
     const lendemain = ajouterJours(p.date, 1);
-    const suivanteFixe = fixes.has(p) && fixes.has(parDate.get(lendemain) as Placement);
+    const suivante = parDate.get(lendemain);
     if (fixes.has(p)) {
       // Séance déjà faite : seules ses relations avec les nouvelles séances comptent.
-      const suivante = parDate.get(lendemain);
-      if (suivante && !suivanteFixe) {
-        if (p.charge === 'elevee' && suivante.charge === 'elevee') return false;
-        if (p.course && suivante.course) return false;
-      }
+      if (suivante && !fixes.has(suivante as Placement)) deSuite(lendemain, p, suivante);
       continue;
     }
-    const doitEtreFaible =
-      ctx.joursMatch.has(p.date) || // séance le jour d'un match : charge faible seulement
-      ctx.joursMatch.has(lendemain) || // veille de match
-      ctx.joursMatch.has(veille) || // lendemain de match
-      ctx.joursRecuperation.has(p.date) || // lundi et mardi après un tournoi
-      ctx.debutsTournoi.some((t) => {
-        const ecart = ecartJours(p.date, t);
-        return ecart >= 1 && ecart <= 2; // rien de chargé pour les jambes dans les 48 h avant un tournoi
-      });
-    if (doitEtreFaible && p.charge !== 'faible') return false;
-
-    const suivante = parDate.get(lendemain);
-    if (suivante) {
-      if (p.charge === 'elevee' && suivante.charge === 'elevee') return false; // jamais 2 jours chargés de suite
-      if (p.course && suivante.course) return false; // jamais 2 jours de course de suite (tibias)
-    }
+    // Charge faible seulement le jour d'un match, la veille, le lendemain, pendant la récupération après un tournoi
+    // et dans les 48 h avant un tournoi (rien de chargé pour les jambes).
+    const raison: Infraction['raison'] | undefined = ctx.joursMatch.has(p.date)
+      ? 'match'
+      : ctx.joursMatch.has(veille)
+        ? 'lendemain-match'
+        : ctx.joursMatch.has(lendemain)
+          ? 'veille-match'
+          : ctx.joursRecuperation.has(p.date)
+            ? 'recuperation'
+            : ctx.debutsTournoi.some((t) => {
+                  const ecart = ecartJours(p.date, t);
+                  return ecart >= 1 && ecart <= 2;
+                })
+              ? 'avant-tournoi'
+              : undefined;
+    if (raison && p.charge !== 'faible') liste.push({ date: p.date, raison, poids: POIDS_CHARGE[p.charge] - 1 + (raison === 'match' ? 4 : 0) });
+    if (suivante) deSuite(lendemain, p, suivante);
   }
 
   // Au moins 1 jour complet de repos par semaine.
   const actifs = new Set([...placements.map((p) => p.date), ...ctx.joursSemaine.filter((j) => ctx.joursMatch.has(j))]);
-  return actifs.size < ctx.joursSemaine.length || ctx.joursSemaine.length < 7;
+  if (actifs.size >= ctx.joursSemaine.length && ctx.joursSemaine.length >= 7) liste.push({ date: ctx.joursSemaine[6]!, raison: 'repos', poids: 1 });
+  return liste;
 }
 
 /** Fatigue accumulée les 3 jours précédents (matchs et séances déjà placées). */
@@ -372,14 +389,19 @@ function comparer(a: number[], b: number[]): number {
   return 0;
 }
 
-function meilleurPlacement(modeles: Modele[], jours: DateISO[], ctx: Contexte, fixes: Placement[] = []): Placement[] | null {
+/**
+ * Meilleur placement des séances sur les jours donnés. Sans « souple », seuls les placements sans entorse aux règles
+ * sont gardés. Avec « souple », tous le sont, et le moins d'entorses passe avant tout le reste.
+ */
+function meilleurPlacement(modeles: Modele[], jours: DateISO[], ctx: Contexte, fixes: Placement[] = [], souple = false): Placement[] | null {
   let meilleur: { placements: Placement[]; note: number[] } | null = null;
   const ensembleFixes = new Set(fixes);
 
   const essayer = (i: number, libres: DateISO[], courant: Placement[]) => {
     if (i === modeles.length) {
-      if (!respecteLesRegles([...fixes, ...courant], ctx, ensembleFixes)) return;
-      const note = noter(courant, ctx);
+      const entorses = infractions([...fixes, ...courant], ctx, ensembleFixes);
+      if (entorses.length && !souple) return;
+      const note = [entorses.reduce((t, e) => t + e.poids, 0), ...noter(courant, ctx)];
       if (!meilleur || comparer(note, meilleur.note) < 0) meilleur = { placements: [...courant], note };
       return;
     }
@@ -392,6 +414,12 @@ function meilleurPlacement(modeles: Modele[], jours: DateISO[], ctx: Contexte, f
           const impose = ctx.lieux[date];
           if (impose && impose !== lieu) continue;
           courant.push({ mod, date, variante, lieu, lieuDeRechange: lieu !== lieux[0], ...chargeEtCourse(mod, variante, ctx.phase, lieu) });
+          // Sans « souple », inutile d'aller plus loin si les séances déjà placées enfreignent une règle
+          // (le jour de repos ne se vérifie qu'à la fin).
+          if (!souple && infractions([...fixes, ...courant], ctx, ensembleFixes).some((e) => e.raison !== 'repos')) {
+            courant.pop();
+            continue;
+          }
           essayer(
             i + 1,
             libres.filter((d) => d !== date),
@@ -434,9 +462,47 @@ function compositions(semaine: Semaine, base: Modele[], k: number, joursPiste: b
   });
 }
 
+/**
+ * Compositions où des séances (sauf les tests) sont remplacées par d'autres, plus légères pour les jambes ou qui se
+ * font ailleurs : pour garder le nombre de séances demandé quand les jours ne permettent pas la composition habituelle.
+ * On remplace d'abord les séances les moins prioritaires (D, puis C, B, A : deux petites avant une plus importante),
+ * de préférence par D, puis C, puis U, et par un type absent de la semaine.
+ */
+function remplacements(liste: Modele[][]): Modele[][] {
+  const resultat: { cout: number; doublons: number; modeles: Modele[] }[] = [];
+  for (const c of liste) {
+    const n = c.length;
+    for (let masque = 1; masque < 1 << n; masque++) {
+      const slots = [...Array(n).keys()].filter((i) => masque & (1 << (n - 1 - i)));
+      if (slots.some((i) => c[i]!.test)) continue;
+      const produire = (k: number, courant: Modele[]) => {
+        if (k === slots.length) {
+          const types = courant.map((m) => m.type);
+          resultat.push({ cout: masque, doublons: types.length - new Set(types).size, modeles: courant });
+          return;
+        }
+        const i = slots[k]!;
+        for (const type of ['D', 'C', 'U'] as const) {
+          if (type !== c[i]!.type) produire(k + 1, courant.map((x, j) => (j === i ? { type, deuxSeances: false } : x)));
+        }
+      };
+      produire(0, c);
+    }
+  }
+  // Ordre stable : le moins de séances importantes remplacées, puis le moins de doublons.
+  const vues = new Set<string>();
+  return resultat
+    .sort((x, y) => x.cout - y.cout || x.doublons - y.doublons)
+    .map((r) => r.modeles)
+    .filter((c) => {
+      const cle = c.map((m) => `${m.type}${m.test?.type ?? ''}${m.deuxSeances ? '2' : ''}`).sort().join(',');
+      return vues.has(cle) ? false : (vues.add(cle), true);
+    });
+}
+
 // ---------- Au gym, le bas du corps d'abord (décision de Lily, 8 décembre 2026) ----------
 
-/** Une séance de force complète peut aller ce jour-là : pas un jour de match, ni près d'un tournoi ou du début de la saison. */
+/** Jour idéal pour une séance de force complète : pas un jour de match, ni près d'un tournoi ou du début de la saison. */
 function permisForceComplete(date: DateISO, ctx: Contexte): boolean {
   if (ctx.joursMatch.has(date) || ctx.joursRecuperation.has(date)) return false;
   return !ctx.debutsTournoi.some((t) => {
@@ -449,23 +515,32 @@ function permisForceComplete(date: DateISO, ctx: Contexte): boolean {
  * Le frisbee (des petits matchs) ne suffit pas comme travail du bas du corps : si aucune séance de la semaine
  * au gym ne travaille les jambes (pas de B, ni de force complète, ni de tests), une séance de haut du corps au gym
  * (D d'abord, sinon C) devient « force complète » : squat, squat bulgare, ischios, puis tirage et développé.
- * Elle peut tomber la veille ou le lendemain d'un match (charge moyenne, sans sauts ni course),
- * mais jamais le jour d'un match, ni dans les 48 h avant un tournoi ou pendant la récupération qui suit.
- * Pas pendant l'affûtage, ni la semaine d'un tournoi (version courte, sans rien de nouveau).
+ * De préférence un jour loin des matchs et des tournois ; si son seul jour au gym est le jour d'un match, juste
+ * avant un tournoi ou pendant la récupération qui suit, elle est quand même gardée, avec un conseil de prudence
+ * (décision du 8 décembre 2026). Pas pendant l'affûtage, ni la semaine d'un tournoi (version courte, sans rien de nouveau).
  */
 function basDuCorpsAuGym(placements: Placement[], fixes: Placement[], ctx: Contexte, messages: string[]): Placement[] {
   if (ctx.phase === 'affutage') return placements;
   const gym = placements.filter((p) => p.lieu === 'gym');
   const jambes = (p: Placement) => p.mod.type === 'B' || p.mod.type === 'U' || p.mod.test?.type === 'journee1';
   if (gym.length === 0 || gym.some(jambes)) return placements;
+  const rang = (p: Placement) => (permisForceComplete(p.date, ctx) ? 0 : 2) + (p.mod.type === 'D' ? 0 : 1);
   const candidates = gym
-    .filter((p) => !fixes.includes(p) && !p.mod.test && (p.mod.type === 'C' || p.mod.type === 'D') && permisForceComplete(p.date, ctx))
-    .sort((a, b) => (a.mod.type === b.mod.type ? distanceAuMatchLePlusProche(b.date, ctx) - distanceAuMatchLePlusProche(a.date, ctx) : a.mod.type === 'D' ? -1 : 1));
+    .filter((p) => !fixes.includes(p) && !p.mod.test && (p.mod.type === 'C' || p.mod.type === 'D'))
+    .sort((a, b) => rang(a) - rang(b) || distanceAuMatchLePlusProche(b.date, ctx) - distanceAuMatchLePlusProche(a.date, ctx));
   const choisie = candidates[0];
   if (!choisie) return placements;
   messages.push(
     `Aucune séance de jambes au gym cette semaine : la séance du ${dateCourteSemaine(choisie.date)} devient « force complète » (bas du corps d'abord, puis un peu de haut du corps). Les matchs ne suffisent pas pour le bas du corps.`,
   );
+  if (!permisForceComplete(choisie.date, ctx)) {
+    const quand = ctx.joursMatch.has(choisie.date)
+      ? 'tombe le jour du match'
+      : ctx.joursRecuperation.has(choisie.date)
+        ? 'tombe pendant la récupération après le tournoi'
+        : 'tombe juste avant le tournoi';
+    messages.push(`Elle ${quand} : c'est ton seul jour au gym, alors elle est gardée. Écoute tes jambes : baisse les charges si elles sont lourdes.`);
+  }
   return placements.map((p) =>
     p === choisie ? { ...p, mod: { type: 'U' as const, deuxSeances: false }, variante: 'normale' as const, charge: 'moyenne' as const, course: false, lieuDeRechange: false } : p,
   );
@@ -613,23 +688,37 @@ export function planifierSemaine(
   const nDemande = n;
   let base = ajouterTests(composer(semaine.phase, Math.min(choix.nbSeances, jours.length + faites.length)), semaineRestante);
   if (semaine.phase === 'affutage' && semaine.tournoi) base = base.filter((m) => m.type !== 'C'); // C retirée la semaine d'un tournoi
-  let trouve = false;
-  for (let k = n; k >= Math.max(1, faites.length) && !trouve; k--) {
-    for (const modeles of compositions(semaineRestante, base, k, Object.values(ctx.lieux).includes('piste'))) {
+  const joursPiste = Object.values(ctx.lieux).includes('piste');
+  const essayer = (listes: Modele[][], souple: boolean): boolean => {
+    for (const modeles of listes) {
       const reste = retirerFaites(modeles, faites);
-      if (reste.length === 0) {
-        trouve = true;
-        break;
-      }
-      const nouvelles = meilleurPlacement(reste, jours, ctx, fixes);
+      if (reste.length === 0) return true;
+      const nouvelles = meilleurPlacement(reste, jours, ctx, fixes, souple);
       if (nouvelles) {
         placements = nouvelles;
-        trouve = true;
-        break;
+        return true;
       }
     }
+    return false;
+  };
+  const avecN = compositions(semaineRestante, base, n, joursPiste);
+  // Lily garde toujours le nombre de séances demandé (décision du 8 décembre 2026).
+  // 1. Un placement qui respecte toutes les règles avec les séances habituelles ;
+  // 2. sinon, avec une séance remplacée par une plus légère pour les jambes (D, C…) ;
+  // 3. sinon (ses seuls jours sont près d'un match ou d'un tournoi), les mêmes séances avec le moins d'entorses
+  //    possible et un conseil de prudence.
+  let trouve = essayer(avecN, false) || essayer(remplacements(avecN), false);
+  const souple = !trouve;
+  if (souple) trouve = essayer(avecN, true) || essayer(remplacements(avecN), true);
+  // 3. Dernier recours, quand même ça ne marche pas : une séance de moins.
+  for (let k = n - 1; k >= Math.max(1, faites.length) && !trouve; k--) {
+    trouve = essayer(compositions(semaineRestante, base, k, joursPiste), true);
   }
   placements = [...fixes, ...placements];
+  // Entorses gardées faute d'autres jours : on les signale avec un conseil de prudence.
+  const entorses = souple ? infractions(placements, ctx, new Set(fixes)).filter((e) => e.raison === 'repos' || !datesFaites.has(e.date)) : [];
+  const avantForceComplete: string[] = [];
+  if (!semaine.tournoi) placements = basDuCorpsAuGym(placements, fixes, ctx, avantForceComplete);
   const attendues = ajouterTests(composer(semaine.phase, nDemande), semaine).map((m) => m.type);
   const gardees = new Set(placements.map((p) => p.mod.type));
   const nom = (t: TypeSeance) => `« ${nomCourt(semaine.phase, t)} »`;
@@ -660,7 +749,8 @@ export function planifierSemaine(
     );
   }
 
-  if (!semaine.tournoi) placements = basDuCorpsAuGym(placements, fixes, ctx, messages);
+
+  messages.push(...avantForceComplete);
 
   const seances: SeancePlanifiee[] = placements
     .map((p) => faites.find((f) => f.date === p.date && fixes.includes(p)) ?? ({
@@ -687,7 +777,7 @@ export function planifierSemaine(
     } else if (p?.lieuDeRechange && s.type === 'U') {
       messages.push(`Séance ${s.lieu === 'piste' ? 'sur la piste' : 'au gym'} cette semaine : ${ctx.lieux[s.date] ? 'c\'est le lieu indiqué pour ce jour-là' : 'les jours choisis le demandent'}.`);
     }
-    if (ctx.joursMatch.has(s.date)) {
+    if (ctx.joursMatch.has(s.date) && s.charge === 'faible') {
       messages.push(`Séance ${nom(s.type)} le jour du match : seulement du haut du corps et du tronc, sans course ni sauts.`);
     } else if (s.variante === 'sans-course') {
       const quoi = (d: DateISO) => (calendrier.config.tournois.some((t) => d >= t.debut && d <= t.fin) ? 'du tournoi' : 'du match');
@@ -704,6 +794,30 @@ export function planifierSemaine(
     }
     if (s.test === 'sprint' && ctx.dateSprint100 && s.date < ctx.dateSprint100) {
       messages.push('Le test de sprint attend la première séance de vitesse à partir du jour où le sprint à 100 % est permis.');
+    }
+  }
+
+  for (const e of entorses) {
+    const s = seances.find((x) => x.date === e.date);
+    const jour = dateCourteSemaine(e.date);
+    const nomSeance = s?.test === 'journee1' ? '« tests »' : s ? nom(s.type) : '';
+    const quand: Partial<Record<Infraction['raison'], string>> = {
+      match: 'le jour du match',
+      'veille-match': 'la veille du match',
+      'lendemain-match': 'le lendemain du match',
+      recuperation: 'pendant la récupération après le tournoi',
+      'avant-tournoi': 'dans les 48 h avant le tournoi',
+    };
+    if (quand[e.raison] && s) {
+      messages.push(
+        `Séance ${nomSeance} du ${jour} ${quand[e.raison]} : c'est le seul jour possible, alors elle est gardée. Écoute tes jambes : baisse les charges ou le nombre de sauts si elles sont lourdes.`,
+      );
+    } else if (e.raison === 'charges-de-suite') {
+      messages.push(`Deux journées chargées de suite (${dateCourteSemaine(ajouterJours(e.date, -1))} et ${jour}) : les jours choisis l'imposent. Vas-y plus doucement la deuxième fois si tu sens la fatigue.`);
+    } else if (e.raison === 'courses-de-suite') {
+      messages.push(`Deux jours de course de suite (${dateCourteSemaine(ajouterJours(e.date, -1))} et ${jour}) : les jours choisis l'imposent. Surveille tes tibias ; si ça tire, fais la course du ${jour} sur vélo ou rameur.`);
+    } else if (e.raison === 'repos') {
+      messages.push("Pas de journée de repos complète cette semaine : les jours choisis l'imposent. Écoute ta fatigue.");
     }
   }
 

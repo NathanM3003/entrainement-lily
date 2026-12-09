@@ -198,7 +198,7 @@ Chaque exercice a une date « Dès » dans la banque. L'app le débloque automat
 4. Le lendemain d'un match : charge faible ou repos. Si C tombe ce jour-là, ses intermittents de course passent sur vélo ou rameur (E10).
 5. Jamais deux jours de course de suite, pour les tibias. Les sprints de A comptent comme de la course.
 6. A va sur le jour le plus frais, le plus loin des matchs. B passe ensuite, puis C et D.
-7. Si les jours choisis ne permettent pas de respecter les règles, l'app transforme une séance (par exemple C en version sans course) et l'explique à Lily.
+7. Si les jours choisis ne permettent pas de respecter les règles, l'app transforme une séance (par exemple C en version sans course) et l'explique à Lily. *Depuis le 8 décembre 2026, l'app ne retire plus de séance à cause des règles : voir la section 7, « Ajouts du 8 décembre 2026 ».*
 8. Si Lily donne moins de jours que de séances, l'app réduit le nombre de séances et le lui dit.
 9. *Ajouté le 18 novembre 2026 :* pour chaque jour, Lily peut indiquer « gym », « piste » ou « les deux » (par défaut). L'app conseille 1 séance sur la piste et les autres au gym. A et les tests de course vont sur un jour de piste ; B, D et la journée 1 sur un jour de gym ; C va au gym, ou en version piste si les jours l'imposent. Si les jours « piste seulement » empêchent B, C (version piste) la remplace.
 10. *Ajouté le 8 décembre 2026 (demande de Lily) :* au gym, le bas du corps passe avant le haut du corps. S'il n'y a pas de séance de jambes au gym dans la semaine, une séance de haut du corps au gym devient « force complète ». Voir la section 7, « Ajouts du 8 décembre 2026 ».
@@ -238,7 +238,7 @@ La **prévention n'est jamais retirée.** Si une séance saute, ses exercices po
 - **Match imprévu :**
   - déclaré **à l'avance**, l'app replace les séances de la semaine ;
   - déclaré **après coup**, le lendemain passe en charge faible et l'app réorganise les jours qui restent.
-- Si un match tombe sur un jour où une séance était prévue, la séance est déplacée sur un autre jour disponible. S'il n'y en a pas, elle est retirée selon l'ordre de priorité.
+- Si un match tombe sur un jour où une séance était prévue, la séance est déplacée sur un autre jour disponible. S'il n'y en a pas, elle est retirée selon l'ordre de priorité. *Depuis le 8 décembre 2026 : elle est gardée, en version plus légère si possible (voir la section 7).*
 - Un match compte comme du travail d'agilité et de répétition d'efforts, et comme une charge élevée pour les jambes.
 
 ### Ce que l'app coupe selon le nombre de matchs
@@ -852,6 +852,11 @@ Le gym n'a pas de piste. Proposition faite à Lily, puis ses réponses :
 - **Au gym, le bas du corps d'abord.** Les matchs de frisbee sont courts : ils ne suffisent pas comme travail du bas du corps. Le haut du corps passe après.
   - Si aucune séance de la semaine au gym ne travaille les jambes (pas de séance « sauts et force », ni de force complète, ni de tests), une séance de haut du corps au gym (D d'abord, sinon C) devient **« force complète »** : squat (F1), squat bulgare (F7), ischios (F10), puis tirage (F16) et développé (F14), comme la séance unique au gym. C'est moitié bas, moitié haut du corps, le bas du corps en premier.
   - Elle compte comme une charge **moyenne** pour les jambes (pas de sauts ni de course). Elle peut tomber **la veille ou le lendemain d'un match**, ce que Lily accepte.
-  - Jamais le jour d'un match, ni dans les 48 h avant un tournoi ou le début de la saison, ni pendant la récupération après un tournoi.
+  - De préférence pas le jour d'un match, ni dans les 48 h avant un tournoi ou le début de la saison, ni pendant la récupération après un tournoi. Mais si c'est son seul jour au gym, elle est quand même gardée, avec un conseil : « baisse les charges si les jambes sont lourdes » (décision de Nathan, même jour).
   - Pas pendant l'affûtage, ni la semaine d'un tournoi (version courte, rien de nouveau).
   - Quand Lily va au gym plusieurs fois et qu'une séance travaille déjà les jambes, rien ne change : les autres séances de gym peuvent être du haut du corps.
+- **Lily garde toujours le nombre de séances demandé** (décision de Nathan, même jour). Si elle demande 3 séances et donne au moins 3 jours, elle a 3 séances, même si les jours ne sont pas idéaux. L'app cherche dans cet ordre :
+  1. un placement des séances habituelles qui respecte toutes les règles de la section 3 (s'il y en a un, c'est lui : quand Lily donne beaucoup de jours, l'app prend les meilleurs) ;
+  2. sinon, le même nombre de séances, avec une ou plusieurs séances remplacées par une plus légère pour les jambes (D, puis C), en gardant le plus possible A, puis B ;
+  3. sinon (ses seuls jours sont le jour d'un match, la veille, le lendemain, juste avant un tournoi ou pendant la récupération après un tournoi), les séances habituelles placées avec le moins d'entorses possible. L'app le dit et donne un conseil de prudence pour chaque entorse : écouter ses jambes, baisser les charges ou les sauts, passer la course sur vélo ou rameur si les tibias tirent.
+  - Les plafonds restent : 2 séances au plus la semaine d'un tournoi et en période allégée (choix confirmé par Nathan). L'app retire encore une séance seulement si Lily donne moins de jours que de séances, ou si les lieux imposés rendent un placement impossible.
