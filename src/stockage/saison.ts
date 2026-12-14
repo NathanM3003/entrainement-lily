@@ -1,5 +1,5 @@
 // Recalcule toute la saison à partir de ce que Lily a entré : choix de chaque semaine, résultats, décisions d'essai.
-// Une séance déjà commencée garde le contenu figé à sa première saisie.
+// Une séance déjà commencée garde le contenu figé à sa première vraie saisie (pas un simple commentaire).
 
 import { detaillerSemaine, type EtatContenu, type SeanceDetaillee } from '../moteur/contenu';
 import { ajouterJours, ecartJours, type DateISO } from '../moteur/dates';
@@ -8,6 +8,7 @@ import {
   allures,
   apresSemaine,
   conditionCooper,
+  joursDeMatch,
   intermittentsEnPlus,
   PROGRESSION_INITIALE,
   semainesLegeresAnticipees,
@@ -111,6 +112,8 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
   let progression: EtatProgression = { ...PROGRESSION_INITIALE, etapeCourse: calBase.config.niveau?.etapeCourse ?? PROGRESSION_INITIALE.etapeCourse };
   const douleurs = suiviDouleurs(donnees);
   let courseEnCardioApres = douleurs.courseEnCardioApres;
+  // Matchs et tournois : ils comptent comme de l'entraînement pour la règle des 10 jours (décision du 14 décembre 2026).
+  const matchs = joursDeMatch(cal, donnees);
 
   return cal.semaines.map((semaine) => {
     const choix = donnees.choix[semaine.numero];
@@ -131,15 +134,19 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
       semaine.retests = semaine.retests.map((r) => (r === condition ? { ...r, moment: 'semaine' } : r));
       messagesTests.push('Test demi-Cooper proposé cette semaine : tu as couru 20 min en continu deux fois sans douleur.');
     }
-    const resultats = Object.values(donnees.resultats).filter((r) => r.semaine === semaine.numero);
+    const tous = Object.values(donnees.resultats).filter((r) => r.semaine === semaine.numero);
+    // Une séance à venir où Lily n'a encore rien fait (seulement un commentaire ou une décision d'essai) n'est pas figée :
+    // elle suit les changements du plan et de l'app (décision du 14 décembre 2026).
+    const nonFigee = (r: ResultatSeance) => !r.terminee && r.date >= aujourdhui && !saisieReelle(r);
+    const resultats = tous.filter((r) => !nonFigee(r));
     const auDebut = progression;
     const aVenir = semaine.fin >= aujourdhui;
     if (!choix) {
       // Pas de plan cette semaine : seules les séances déjà saisies comptent.
-      resultats.forEach((r) => compter(essaisFaits(r)));
-      precedentes = resultats.map((r) => r.seance);
-      const seances = resultats.map((r) => ({ seance: r.seance, resultat: r, etat: r.terminee ? ('faite' as const) : ('en-cours' as const) }));
-      progression = apresSemaine(progression, semaine, seances);
+      tous.forEach((r) => compter(essaisFaits(r)));
+      precedentes = tous.map((r) => r.seance);
+      const seances = tous.map((r) => ({ seance: r.seance, resultat: r, etat: r.terminee ? ('faite' as const) : ('en-cours' as const) }));
+      progression = apresSemaine(progression, semaine, seances, matchs);
       if (semaine.fin < aujourdhui) {
         for (const r of semaine.retests) {
           if (r.type !== 'mini' && r.moment !== 'condition' && !resultats.some((x) => contientTest(x, r.type))) reportes.push(r);
@@ -149,7 +156,7 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
         semaine,
         seances,
         messages: aVenir ? douleurs.alertes : [],
-        commencee: resultats.length > 0,
+        commencee: tous.length > 0,
         progression: auDebut,
         legereDemandee: (donnees.legeresDemandees ?? []).includes(semaine.numero),
       };
@@ -157,7 +164,9 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
 
     // Retour après 10 jours ou plus sans entraînement : la course reprend une étape plus bas (section 5).
     const reference = semaine.debut > aujourdhui ? semaine.debut : aujourdhui;
-    const retour = aVenir && progression.dernierJour !== undefined && ecartJours(progression.dernierJour, reference) >= 10;
+    const dernierMatch = matchs.filter((d) => d < reference).at(-1);
+    const actif = progression.dernierJour !== undefined && dernierMatch !== undefined && dernierMatch > progression.dernierJour ? dernierMatch : progression.dernierJour;
+    const retour = aVenir && actif !== undefined && ecartJours(actif, reference) >= 10;
     // Semaine changée en cours de route : les séances déjà faites ou commencées restent à leur place.
     const faites = choix.depuis ? resultats.map((r) => r.seance) : [];
     const lundiSuivant = ajouterJours(semaine.fin, 1);
@@ -182,6 +191,11 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
     if (contenu.courseEnCardioUtilisee) courseEnCardioApres = undefined;
     const seances: SeanceAffichee[] = contenu.seances.map((s) => {
       const resultat = donnees.resultats[s.date];
+      if (resultat && nonFigee(resultat)) {
+        // Le contenu suit le plan ; la saisie garde ses commentaires et ses décisions.
+        compter(essaisFaits(resultat));
+        return { seance: s, resultat: { ...resultat, seance: s }, etat: 'en-cours' };
+      }
       if (resultat) {
         compter(essaisFaits(resultat));
         return { seance: resultat.seance, resultat, etat: resultat.terminee ? 'faite' : 'en-cours' };
@@ -199,7 +213,7 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
     }
     seances.sort((a, b) => (a.seance.date < b.seance.date ? -1 : 1));
     precedentes = seances.map((s) => s.seance);
-    progression = apresSemaine(progression, semaine, seances);
+    progression = apresSemaine(progression, semaine, seances, matchs);
     // Semaine finie sans le test prévu (séance manquée, ou A placée avant le sprint à 100 %) : report.
     if (semaine.fin < aujourdhui) {
       for (const r of semaine.retests) {
@@ -218,4 +232,23 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
       legereDemandee: (donnees.legeresDemandees ?? []).includes(semaine.numero),
     };
   });
+}
+
+/**
+ * Lily a vraiment commencé la séance : une série, une mesure, un « Pas fait », une note d'effort ou de douleur,
+ * un exercice d'échauffement coché… Un commentaire ou une décision d'essai seuls ne comptent pas.
+ */
+export function saisieReelle(r: ResultatSeance): boolean {
+  if (r.effort !== undefined || r.duree !== undefined || r.douleurs || r.douleursLendemain || (r.echauffementFait ?? []).length) return true;
+  return Object.values(r.exercices).some(
+    (x) =>
+      (x.series ?? []).length > 0 ||
+      x.pasFait !== undefined ||
+      x.mesure !== undefined ||
+      x.cooper !== undefined ||
+      x.tension !== undefined ||
+      x.rythme !== undefined ||
+      [x.nombre, x.distance, x.hauteur, x.temps, x.km].some((v) => v !== undefined) ||
+      (x.minutes !== undefined && x.decision === undefined),
+  );
 }

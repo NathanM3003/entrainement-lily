@@ -2,7 +2,7 @@
 
 *Étape 2, validé avec Lily le 17 novembre 2026. Remplace la proposition du 16 novembre.*
 
-**Bilan :** 84 exercices retenus (76 validés, 8 à essayer) et 15 exclus. Les numéros (F1, V5, M3…) sont ceux de la page illustrée « Banque d'exercices de Lily » et serviront dans l'app.
+**Bilan :** 82 exercices retenus (74 validés, 8 à essayer) et 17 exclus (F9 et F20 exclus le 14 décembre 2026). Les numéros (F1, V5, M3…) sont ceux de la page illustrée « Banque d'exercices de Lily » et serviront dans l'app.
 
 **Statuts**
 - **Validé** : Lily est à l'aise, l'app peut le programmer librement.
@@ -11,7 +11,7 @@
 
 **Disponibilité :** maintenant, décembre (sprint à 100 %) ou janvier (changements de direction permis).
 
-## Force et puissance (F) · 21 retenus
+## Force et puissance (F) · 19 retenus
 
 Repos de 2 à 3 min sur les gros exercices, 1 min sur les autres. Finir chaque série avec 1 ou 2 répétitions en réserve. Les charges de départ s'entrent dans l'app les premières semaines. Aucun mouvement d'haltérophilie.
 
@@ -24,7 +24,6 @@ Repos de 2 à 3 min sur les gros exercices, 1 min sur les autres. Finir chaque s
 | F6 | **Fente arrière** (Une jambe). Haltères en mains. Reculer un pied, descendre le genou arrière près du sol, revenir debout. | Validé | 3 × 8 par côté | Haltères | Sans charge | Pied avant surélevé, ou avec la barre | maintenant |
 | F7 | **Squat bulgare** (Une jambe). Pied arrière posé sur un banc. Descendre droit, pousser avec la jambe avant. | Validé | 3 × 6 à 8 par côté | Banc, haltères | Fente fixe, pied arrière au sol | Plus lourd, pause de 2 s en bas | maintenant |
 | F8 | **Montée sur boîte** (Une jambe). Un pied sur la boîte. Monter sans pousser avec la jambe au sol, redescendre lentement. | Validé | 3 × 8 par côté | Boîte ou banc, haltères | Boîte basse, sans charge | Boîte plus haute, descente en 3 s | maintenant |
-| F9 | **Soulevé de terre roumain sur une jambe** (Une jambe). Sur une jambe, basculer le buste vers l'avant. La jambe libre reste alignée avec le dos, le bassin de niveau. | Validé | 3 × 8 par côté | Haltère ou kettlebell | Une main en appui, ou orteils arrière au sol | Haltère plus lourd | maintenant |
 | F10 | **Flexion des ischios à la machine** (Une jambe). Ramener les talons vers les fesses, puis redescendre en 3 s. | Validé | 3 × 10 à 12 | Machine à ischios, couchée ou assise | Charge légère | Une jambe, descente plus lente | maintenant |
 | F13 | **Pompes** (Haut du corps). Corps droit, descendre la poitrine près du sol, repousser. | Validé | 3 × 8 à 15 | Aucun | Mains sur un banc | Pieds surélevés ou gilet lesté | maintenant |
 | F14 | **Développé des épaules aux haltères** (Haut du corps). Haltères aux épaules, pousser au-dessus de la tête sans cambrer le dos. | Validé | 3 × 8 à 10 | Haltères | Assise avec dossier | Un bras à la fois, debout | maintenant |
@@ -32,14 +31,15 @@ Repos de 2 à 3 min sur les gros exercices, 1 min sur les autres. Finir chaque s
 | F17 | **Rowing à un bras** (Haut du corps). Une main sur le banc, tirer l'haltère vers la hanche en gardant le dos plat. | **À essayer.** Sinon : F16 Tirage horizontal à la poulie. | 3 × 8 à 10 par côté | Banc, haltère | Plus léger | Sans appui de la main | maintenant |
 | F18 | **Tirage au visage** (Haut du corps). Corde à la hauteur du visage. Tirer vers le front en ouvrant les coudes. | Validé | 3 × 12 à 15 | Poulie avec corde, ou élastique | Avec un élastique | Pause de 2 s, coudes hauts | maintenant |
 | F19 | **Planche avant** (Tronc). Sur les avant-bras, corps aligné, fessiers et abdominaux serrés. | Validé | 3 × 30 à 45 s | Tapis | Sur les genoux | Lever un pied ou un bras | maintenant |
-| F20 | **Planche latérale** (Tronc). Sur un avant-bras, de côté, corps aligné et hanches hautes. | Validé | 3 × 20 à 40 s par côté | Tapis | Genoux au sol | Lever la jambe du haut | maintenant |
-| F21 | **Presse anti-rotation (Pallof)** (Tronc). De côté à la poulie, mains à la poitrine. Tendre les bras devant soi sans laisser le buste tourner. | **À essayer.** Sinon : F20 Planche latérale. | 3 × 10 par côté | Poulie ou élastique | À genoux | En fente, pause de 3 s bras tendus | maintenant |
+| F21 | **Presse anti-rotation (Pallof)** (Tronc). De côté à la poulie, mains à la poitrine. Tendre les bras devant soi sans laisser le buste tourner. | **À essayer.** Sinon : F22 Dead bug. | 3 × 10 par côté | Poulie ou élastique | À genoux | En fente, pause de 3 s bras tendus | maintenant |
 | F22 | **Dead bug** (Tronc). Sur le dos, bas du dos collé au sol. Allonger le bras et la jambe opposés, revenir. | Validé | 3 × 8 par côté | Tapis | Bouger les jambes seulement | Avec un élastique ou un poids léger | maintenant |
 | F23 | **Rotation à la poulie** (Tronc). De côté à la poulie, bras presque tendus. Tourner le buste d'un côté à l'autre en pivotant sur les pieds. | **À essayer.** Sinon : F22 Dead bug. | 3 × 10 par côté | Poulie | Charge légère, lentement | Retour plus rapide, ou du bas vers le haut | maintenant |
 | F25 | **Squat sauté léger** (Puissance). Demi-squat avec des haltères légers, sauter le plus haut possible, réception souple. | Validé | 4 × 4 à 5 | Haltères légers | Sans charge | Haltères un peu plus lourds | maintenant |
 | F26 | **Balancé de kettlebell** (Puissance). Charnière de hanche. Projeter le kettlebell à la hauteur de la poitrine par un coup de hanches. | Validé | 4 × 8 à 10 | Kettlebell | Soulevé de terre avec kettlebell | Plus lourd | maintenant |
 
-Exclus : F3 Soulevé de terre roumain, F4 Soulevé de terre à la barre hexagonale, F12 Développé couché, F15 Tractions ou tirage vertical, F24 Marche du fermier, F27 Lancer de ballon lesté en rotation, F28 Frappé de ballon au sol, F29 Poussée de traîneau.
+Exclus : F3 Soulevé de terre roumain, F4 Soulevé de terre à la barre hexagonale, F9 Soulevé de terre roumain sur une jambe, F12 Développé couché, F15 Tractions ou tirage vertical, F20 Planche latérale, F24 Marche du fermier, F27 Lancer de ballon lesté en rotation, F28 Frappé de ballon au sol, F29 Poussée de traîneau.
+
+*Exclus le 14 décembre 2026, après 3 semaines d'essai : F9 et F20 (Lily ne les aime pas). Le balancé de kettlebell (F26) remplace F9 dans la séance « sauts et force ».*
 
 ## Vitesse (V) · 11 retenus
 
@@ -113,7 +113,7 @@ Volume de course augmenté lentement à cause des tibias, de préférence sur ta
 | E7 | **Pyramide** (Répétition d'efforts). Efforts de 15, 30, 45, 60, 45, 30 et 15 s, avec une récupération égale à l'effort. | Validé | 1 pyramide | Piste ou tapis | Monter jusqu'à 45 s seulement | 2 pyramides | maintenant |
 | E8 | **Objectif à battre** (Répétition d'efforts). 8 efforts de 30 s en additionnant la distance totale parcourue, pour battre son record. | Validé | 8 × (30 s + 30 s de récupération) | Piste (repères) ou tapis | 6 efforts | 10 efforts | maintenant |
 | E9 | **Tours rapides** (Répétition d'efforts). Un tour de piste de 460 m rapide, autour de 5:00 à 5:15/km, puis 1 min 30 de marche. | Validé | 4 à 6 tours | Piste de 460 m | 3 tours à 5:30/km | 6 tours, 1 min de récupération | maintenant |
-| E10 | **Intervalles sans impact** (Répétition d'efforts). Sur vélo ou rameur : 30 s fort, 30 s facile. | Validé | 10 répétitions | Vélo ou rameur | 6 répétitions | 2 séries de 8 | maintenant |
+| E10 | **Intervalles sans impact** (Répétition d'efforts). Sur vélo ou rameur : 30 s fort, 30 s facile. | Validé. Réserve : plus jamais dans le corps des séances (Lily n'en veut plus, 14 décembre 2026). Le vélo ou rameur facile de l'échauffement reste. | 10 répétitions | Vélo ou rameur | 6 répétitions | 2 séries de 8 | maintenant |
 | E11 | **Sprints répétés** (Répétition d'efforts). Sprints de 20 à 30 m avec seulement 20 s de récupération. | Validé | 2 séries de 6, 3 min entre les séries | Piste | 2 séries de 4 | 3 séries, ou en navette dès janvier | décembre |
 | E12 | **Simulation de points** (Répétition d'efforts). Pendant 1 min, alterner 5 s de sprint et 10 s de jogging, puis 1 min 30 de repos, comme entre deux points. | Validé | 6 à 8 « points » | Piste | 4 points | 10 points, ou repos de 1 min | décembre |
 
@@ -159,6 +159,6 @@ Tous les exercices de l'échauffement sont validés.
 - **Agilité à partir de janvier (réglé le 17 novembre) :** pas de séance d'agilité dédiée. Lily n'a pas d'endroit pour faire des coupes, et les matchs du mercredi (4 contre 4) et du jeudi (5 contre 5) suffisent pour les changements de direction. A4, A12 et A8 et A9 (à essayer) restent possibles comme petits blocs d'appoint, surtout les semaines sans match.
 - **Test 5-0-5 de janvier :** retiré, faute d'espace et parce qu'il reposait sur A7, qu'elle a exclu.
 - **Tests de musculation (journée 1, réglé le 17 novembre) :** le soulevé de terre roumain (F3) et le développé couché (F12) étant exclus, les tests retenus sont le squat arrière (F1), le squat bulgare (F7, chaque côté), le développé des épaules aux haltères (F14) et le tirage horizontal à la poulie (F16). Les ischios sont suivis par les charges à l'entraînement plutôt que par un test.
-- **Arrière du genou et ischios :** sans le Nordic (M9) ni le soulevé de terre roumain (F3), la protection des ischios repose sur F9, F10 et M10, qui sont tous validés. Si la tendinite revient avec le volume de course, on pourra reproposer le Nordic en version assistée.
+- **Arrière du genou et ischios :** sans le Nordic (M9) ni le soulevé de terre roumain (F3), la protection des ischios repose sur F10, M10 et le balancé de kettlebell (F26), qui sont tous validés (F9 exclu le 14 décembre 2026). Si la tendinite revient avec le volume de course, on pourra reproposer le Nordic en version assistée.
 - **Puissance :** sans lancers de ballon, traîneau ni marche du fermier, la puissance repose sur F25 Squat sauté, F26 Balancé de kettlebell et la pliométrie. La puissance en rotation dépend de F23 (à essayer).
 - **Tirage vertical :** les tractions (F15) sont exclues. Le dos est travaillé par F16, F17 (à essayer) et F18.

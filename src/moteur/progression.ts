@@ -60,6 +60,7 @@ export const avecCharge = (p: Pick<Prescription, 'id' | 'secondes'>) =>
 const LB_PAR_KG = 2.2046226218;
 export const convertir = (charge: number, de: Unite, vers: Unite) => (de === vers ? charge : de === 'kg' ? charge * LB_PAR_KG : charge / LB_PAR_KG);
 const arrondiBas = (x: number, pas: number) => Math.max(pas, Math.floor(x / pas + 1e-9) * pas);
+const arrondiProche = (x: number, pas: number) => Math.max(pas, Math.round(x / pas) * pas);
 
 // ---------- 1RM estimé (section 7) ----------
 
@@ -116,6 +117,11 @@ export function chargeRetenue(r: ResultatExercice, charge: number | undefined): 
   return !chargeImprobable(charge, r.unite ?? 'kg', r.prevu?.charge) || (r.chargesVerifiees ?? []).includes(charge);
 }
 
+/** Lily a coché « trop facile » sur l'exercice. */
+const trop = (r: ResultatExercice) => r.avis?.ressenti === 'trop-facile';
+/** « Trop facile » compte comme 4 répétitions de plus (décision du 14 décembre 2026). */
+const BONUS_TROP_FACILE = 4;
+
 const charges = (r: ResultatExercice) => (r.series ?? []).map((s) => s.charge).filter((c): c is number => chargeRetenue(r, c));
 
 /** Maximum estimé, en kg : tests de la journée 1 (charge pour 5 répétitions, 1 en réserve) et dernières séries « + ». */
@@ -131,14 +137,17 @@ export function maximumEstime(cal: Calendrier, donnees: Donnees, id: string, ava
     if (test?.mesure && !test.pasFait) {
       const valeurs = [test.mesure.valeur, test.mesure.gauche, test.mesure.droite].filter((v): v is number => chargeRetenue(test, v));
       // Squat bulgare : le côté le plus faible, par prudence.
-      if (valeurs.length) dernier = { date: res.date, kg: convertir(Math.min(...valeurs), test.unite ?? 'kg', 'kg') * 1.2 };
+      // Charge pour 5 répétitions, 1 en réserve : × 1,2. « Trop facile » : 4 répétitions de plus.
+      const facteur = 1 + (5 + 1 + (trop(test) ? BONUS_TROP_FACILE : 0)) / 30;
+      if (valeurs.length) dernier = { date: res.date, kg: convertir(Math.min(...valeurs), test.unite ?? 'kg', 'kg') * facteur };
     }
   }
   for (const perf of performances(cal, donnees, id, avant)) {
     const derniere = perf.r.series?.at(-1);
     if (!perf.p.derniereSeriePlus || !derniere?.reps || !chargeRetenue(perf.r, derniere.charge)) continue;
     if (!dernier || perf.date >= dernier.date) {
-      dernier = { date: perf.date, kg: estimation1RM(convertir(derniere.charge, perf.r.unite ?? 'kg', 'kg'), derniere.reps, reserve(perf.phase)) };
+      const reps = derniere.reps + (trop(perf.r) ? BONUS_TROP_FACILE : 0);
+      dernier = { date: perf.date, kg: estimation1RM(convertir(derniere.charge, perf.r.unite ?? 'kg', 'kg'), reps, reserve(perf.phase)) };
     }
   }
   return dernier?.kg;
@@ -159,6 +168,31 @@ const nombre = (n: number) => n.toLocaleString('fr-CA', { maximumFractionDigits:
 /** Dernier jour d'entraînement avant cette date. */
 export function dernierEntrainement(donnees: Donnees, avant: DateISO): DateISO | undefined {
   return terminees(donnees, avant).at(-1)?.date;
+}
+
+/**
+ * Jours de match et de tournoi connus : ceux du calendrier, les matchs déclarés chaque semaine (moins les annulés),
+ * les tournois ajoutés par Lily et les matchs qu'elle a notés.
+ */
+export function joursDeMatch(cal: Calendrier, donnees: Donnees): DateISO[] {
+  const annules = new Set(Object.values(donnees.choix ?? {}).flatMap((c) => c.matchsAnnules ?? []));
+  const jours = new Set<DateISO>();
+  for (const s of cal.semaines) for (const e of s.evenements) if ((e.type === 'match' || e.type === 'tournoi') && !annules.has(e.date)) jours.add(e.date);
+  for (const c of Object.values(donnees.choix ?? {})) for (const d of c.matchsSupplementaires ?? []) jours.add(d);
+  for (const t of donnees.saison?.tournois ?? []) for (let d = t.debut; d <= t.fin; d = ajouterJours(d, 1)) jours.add(d);
+  for (const d of Object.keys(donnees.notesMatchs ?? {})) jours.add(d);
+  return [...jours].sort();
+}
+
+/**
+ * Dernier jour actif avant cette date, pour la règle « retour après 10 jours sans entraînement » :
+ * une séance terminée, ou un match ou un tournoi (décision du 14 décembre 2026).
+ */
+export function derniereActivite(cal: Calendrier, donnees: Donnees, avant: DateISO): DateISO | undefined {
+  const seance = dernierEntrainement(donnees, avant);
+  const match = joursDeMatch(cal, donnees).filter((d) => d < avant).at(-1);
+  if (!seance) return match;
+  return match && match > seance ? match : seance;
 }
 
 /**
@@ -227,9 +261,11 @@ export function chargePrevue(cal: Calendrier, donnees: Donnees, date: DateISO, p
   if (!resultat) return undefined;
 
   // Retour après 10 jours ou plus sans entraînement : −15 % (section 5, décision du 18 novembre 2026).
-  const dernierJour = dernierEntrainement(donnees, date);
+  // Les matchs et tournois comptent comme de l'entraînement (décision du 14 décembre 2026).
+  // Arrondi au poids disponible le plus proche : avec de grands écarts entre les poids, −15 % ne devient pas −50 %.
+  const dernierJour = derniereActivite(cal, donnees, date);
   if (dernierJour && ecartJours(dernierJour, date) >= 10) {
-    resultat = { ...resultat, charge: arrondiBas(resultat.charge * 0.85, pas), explication: `${resultat.explication} Retour après ${ecartJours(dernierJour, date)} jours sans entraînement : −15 %.` };
+    resultat = { ...resultat, charge: arrondiProche(resultat.charge * 0.85, pas), explication: `${resultat.explication} Retour après ${ecartJours(dernierJour, date)} jours sans entraînement : −15 %.` };
   }
   return resultat;
 }
@@ -264,6 +300,13 @@ function progresser(p: Prescription, derniere: Performance, avantDerniere: Perfo
           : 'Dernière série faite comme prévu : même charge.';
   }
 
+  // « Trop facile » coché par Lily (décision du 14 décembre 2026) : comme 4 répétitions de plus à la dernière série, +2 crans.
+  if (trop(derniere.r) && !manquees(derniere) && crans < 2) {
+    crans = 2;
+    plus = Math.max(plus, 4);
+    explication = 'Tu as trouvé ça trop facile : +2 crans.';
+  }
+
   if (crans > 0 && (derniere.effort ?? 0) >= 9) {
     crans = 0;
     explication = 'Effort de 9 ou plus à la dernière séance : pas de hausse cette fois.';
@@ -277,13 +320,13 @@ function progresser(p: Prescription, derniere: Performance, avantDerniere: Perfo
       const max = p.reps?.max ?? prevu;
       if (prevu < max) {
         reps = prevu + 1;
-        explication = `Le poids suivant ferait plus de 10 % de hausse : même charge, vise ${reps} répétitions.`;
+        explication = `${trop(derniere.r) ? 'Tu as trouvé ça trop facile, mais le poids suivant' : 'Le poids suivant'} ferait plus de 10 % de hausse : même charge, vise ${reps} répétitions.`;
       } else {
         crans = 1;
         explication = 'Haut de la fourchette atteint : poids suivant.';
       }
     } else if (plus >= 4 && crans === 1) {
-      explication = `Dernière série : ${plus} répétitions de plus que prévu, +1 cran (10 % de hausse au plus).`;
+      explication = trop(derniere.r) ? 'Tu as trouvé ça trop facile : +1 cran (10 % de hausse au plus).' : `Dernière série : ${plus} répétitions de plus que prévu, +1 cran (10 % de hausse au plus).`;
     }
   }
   return { charge: Math.max(pas, base + crans * pas), unite, reps, explication };
@@ -331,7 +374,13 @@ function douleurCourse(r: ResultatSeance): 'recul' | 'garde' | 'ok' {
 }
 
 /** Met à jour l'état après une semaine, à partir de ses séances prévues et de leurs résultats. */
-export function apresSemaine(etat: EtatProgression, semaine: Semaine, seances: { seance: SeanceDetaillee; resultat?: ResultatSeance }[]): EtatProgression {
+export function apresSemaine(
+  etat: EtatProgression,
+  semaine: Semaine,
+  seances: { seance: SeanceDetaillee; resultat?: ResultatSeance }[],
+  /** Jours de match et de tournoi : ils comptent comme de l'entraînement pour la règle des 10 jours (décision du 14 décembre 2026). */
+  matchs: DateISO[] = [],
+): EtatProgression {
   const suivant = { ...etat };
   if (suivant.phaseSprints !== semaine.phase) {
     suivant.phaseSprints = semaine.phase;
@@ -342,7 +391,11 @@ export function apresSemaine(etat: EtatProgression, semaine: Semaine, seances: {
 
   // Retour après 10 jours ou plus sans entraînement : la course recule d'une étape.
   const premier = faites[0];
-  if (premier && etat.dernierJour && ecartJours(etat.dernierJour, premier.date) >= 10) suivant.etapeCourse = Math.max(1, suivant.etapeCourse - 1);
+  if (premier && etat.dernierJour) {
+    const match = matchs.filter((d) => d < premier.date).at(-1);
+    const actif = match && match > etat.dernierJour ? match : etat.dernierJour;
+    if (ecartJours(actif, premier.date) >= 10) suivant.etapeCourse = Math.max(1, suivant.etapeCourse - 1);
+  }
 
   // Course facile : au plus une étape par semaine, sans douleur. Une course manquée n'arrête pas la progression
   // (décision de Lily, 18 novembre 2026) : il suffit d'au moins une course faite dans la semaine.
@@ -401,7 +454,7 @@ export function apresSemaine(etat: EtatProgression, semaine: Semaine, seances: {
 // ---------- Douleurs et tension : effets immédiats ----------
 
 export interface SuiviDouleurs {
-  /** La prochaine course facile après cette date passe sur vélo ou rameur. */
+  /** La prochaine course facile après cette date est remplacée (cardio sans impact, ou rien). */
   courseEnCardioApres?: DateISO;
   /** Pas de V3 ni de vitesse maximale jusqu'à cette date (tension derrière la cuisse ou le genou). */
   vitesseMaxEnPauseJusquau?: DateISO;
@@ -447,7 +500,7 @@ export function suiviDouleurs(donnees: Donnees): SuiviDouleurs {
       if (zone === 'chevilles') suivi.pausePlio = true;
       else suivi.pauseCourse = true;
       suivi.alertes.push(
-        `Douleur de 5 ou plus ${ZONES[zone]} depuis plus d'une semaine : ${zone === 'chevilles' ? 'la pliométrie est en pause' : 'la course est en pause (vélo ou rameur)'}. Va voir la physio.`,
+        `Douleur de 5 ou plus ${ZONES[zone]} depuis plus d'une semaine : ${zone === 'chevilles' ? 'la pliométrie est en pause' : 'la course est en pause'}. Va voir la physio.`,
       );
     }
   }

@@ -112,21 +112,6 @@
       "video": "https://www.youtube.com/results?search_query=step+up+exercise"
     },
     {
-      "id": "F9",
-      "type": "force",
-      "nom": "Soulevé de terre roumain sur une jambe",
-      "categorie": "Une jambe",
-      "description": "Sur une jambe, basculer le buste vers l'avant. La jambe libre reste alignée avec le dos, le bassin de niveau.",
-      "statut": "valide",
-      "dosage": "3 × 8 par côté",
-      "materiel": "Haltère ou kettlebell",
-      "plusFacile": "Une main en appui, ou orteils arrière au sol",
-      "plusDifficile": "Haltère plus lourd",
-      "des": "maintenant",
-      "pourLeFrisbee": "Ischios et équilibre de cheville en même temps.",
-      "video": "https://www.youtube.com/results?search_query=single+leg+romanian+deadlift"
-    },
-    {
       "id": "F10",
       "type": "force",
       "nom": "Flexion des ischios à la machine",
@@ -237,21 +222,6 @@
       "video": "https://www.youtube.com/results?search_query=front+plank"
     },
     {
-      "id": "F20",
-      "type": "force",
-      "nom": "Planche latérale",
-      "categorie": "Tronc",
-      "description": "Sur un avant-bras, de côté, corps aligné et hanches hautes.",
-      "statut": "valide",
-      "dosage": "3 × 20 à 40 s par côté",
-      "materiel": "Tapis",
-      "plusFacile": "Genoux au sol",
-      "plusDifficile": "Lever la jambe du haut",
-      "des": "maintenant",
-      "pourLeFrisbee": "Stabilité de côté pour les coupes et le pivot.",
-      "video": "https://www.youtube.com/results?search_query=side+plank"
-    },
-    {
       "id": "F21",
       "type": "force",
       "nom": "Presse anti-rotation (Pallof)",
@@ -259,10 +229,10 @@
       "description": "De côté à la poulie, mains à la poitrine. Tendre les bras devant soi sans laisser le buste tourner.",
       "statut": "a-essayer",
       "remplacements": [
-        "F20"
+        "F22"
       ],
       "reserve": false,
-      "noteStatut": "Sinon : F20 Planche latérale.",
+      "noteStatut": "Sinon : F22 Dead bug.",
       "dosage": "3 × 10 par côté",
       "materiel": "Poulie ou élastique",
       "plusFacile": "À genoux",
@@ -973,6 +943,8 @@
       "categorie": "Répétition d'efforts",
       "description": "Sur vélo ou rameur : 30 s fort, 30 s facile.",
       "statut": "valide",
+      "reserve": true,
+      "noteStatut": "Réserve : plus jamais dans le corps des séances (Lily n'en veut plus, 14 décembre 2026). Le vélo ou rameur facile de l'échauffement reste.",
       "dosage": "10 répétitions",
       "materiel": "Vélo ou rameur",
       "plusFacile": "6 répétitions",
@@ -1328,6 +1300,19 @@
       "video": "https://www.youtube.com/results?search_query=trap+bar+deadlift"
     },
     {
+      "id": "F9",
+      "type": "force",
+      "nom": "Soulevé de terre roumain sur une jambe",
+      "statut": "exclu",
+      "description": "Sur une jambe, basculer le buste vers l'avant. La jambe libre reste alignée avec le dos, le bassin de niveau.",
+      "dosage": "3 × 8 par côté",
+      "materiel": "Haltère ou kettlebell",
+      "plusFacile": "Une main en appui, ou orteils arrière au sol",
+      "plusDifficile": "Haltère plus lourd",
+      "pourLeFrisbee": "Ischios et équilibre de cheville en même temps.",
+      "video": "https://www.youtube.com/results?search_query=single+leg+romanian+deadlift"
+    },
+    {
       "id": "F12",
       "type": "force",
       "nom": "Développé couché",
@@ -1352,6 +1337,19 @@
       "plusDifficile": "Tractions lestées",
       "pourLeFrisbee": "Un dos fort équilibre les épaules d'une lanceuse.",
       "video": "https://www.youtube.com/results?search_query=pull+up+lat+pulldown"
+    },
+    {
+      "id": "F20",
+      "type": "force",
+      "nom": "Planche latérale",
+      "statut": "exclu",
+      "description": "Sur un avant-bras, de côté, corps aligné et hanches hautes.",
+      "dosage": "3 × 20 à 40 s par côté",
+      "materiel": "Tapis",
+      "plusFacile": "Genoux au sol",
+      "plusDifficile": "Lever la jambe du haut",
+      "pourLeFrisbee": "Stabilité de côté pour les coupes et le pivot.",
+      "video": "https://www.youtube.com/results?search_query=side+plank"
     },
     {
       "id": "F24",

@@ -47,7 +47,7 @@ export interface ReponsesProgramme {
 }
 
 /** Exercices dont Lily peut donner la charge actuelle à la création. */
-export const EXERCICES_CHARGES_ACTUELLES = ['F1', 'F7', 'F9', 'F10', 'F14', 'F16'];
+export const EXERCICES_CHARGES_ACTUELLES = ['F1', 'F7', 'F10', 'F14', 'F16'];
 
 /**
  * Restrictions datées tirées de la santé (règle ajoutée le 18 novembre 2026, décision de Nathan) :

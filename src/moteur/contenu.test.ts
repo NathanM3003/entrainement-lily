@@ -139,10 +139,10 @@ describe('règles valables pour toute la saison (1 à 4 séances par semaine)', 
     }
   });
 
-  it('garde les exercices principaux (F1, F7, F9, F10, F14, F16) toute la phase', () => {
+  it('garde les exercices principaux (F1, F7, F26 à la place de F9, F10, F14, F16) toute la phase', () => {
     const seances = SAISONS.find((x) => x.n === 3)!.seances;
     const fondationB = seances.filter((s) => s.type === 'B' && semaineDe(s.date)?.phase === 'fondation');
-    for (const s of fondationB) expect(idsHorsEchauffement(s), s.date).toEqual(expect.arrayContaining(['F1', 'F7', 'F9', 'F10']));
+    for (const s of fondationB) expect(idsHorsEchauffement(s), s.date).toEqual(expect.arrayContaining(['F1', 'F7', 'F26', 'F10']));
     const fondationC = seances.filter((s) => s.type === 'C' && semaineDe(s.date)?.phase === 'fondation');
     for (const s of fondationC) expect(idsHorsEchauffement(s), s.date).toEqual(expect.arrayContaining(['F14', 'F16']));
   });
@@ -165,7 +165,7 @@ describe('modèles de la section 7', () => {
     expect(a5.contenu.blocs.find((b) => b.type === 'course')!.exercices[0]).toMatchObject({ id: 'E2', format: 'Étape 5 : 20 min en continu' });
   });
 
-  it('Fondation B : pliométrie de 40 à 60 sauts avec A2, puis F1, F7, F9, F10 et A3 à 70 % pour F1 et F7', () => {
+  it('Fondation B : pliométrie de 40 à 60 sauts avec A2, puis F1, F7, F26 (à la place de F9), F10 et A3 à 70 % pour F1 et F7', () => {
     for (const n of [2, 3, 4]) {
       const b = detailler(n).seances.find((s) => s.type === 'B')!;
       expect(b.contenu.sauts, `S${n}`).toBeGreaterThanOrEqual(40);
@@ -173,7 +173,8 @@ describe('modèles de la section 7', () => {
       const plio = b.contenu.blocs.find((x) => x.type === 'pliometrie')!.exercices.map((p) => p.id);
       expect(['P1', 'P3']).toContain(plio[0]);
       expect(plio).toContain('A2');
-      expect(idsHorsEchauffement(b)).toEqual(expect.arrayContaining(['F1', 'F7', 'F9', 'F10', 'A3']));
+      expect(idsHorsEchauffement(b)).toEqual(expect.arrayContaining(['F1', 'F7', 'F26', 'F10', 'A3']));
+      expect(idsHorsEchauffement(b)).not.toContain('F9');
       expect(prescription(b, 'F1')).toMatchObject({ series: 3, reps: { min: 8, max: 10 }, pourcentage1RM: 70, derniereSeriePlus: true });
     }
   });
@@ -198,12 +199,12 @@ describe('modèles de la section 7', () => {
     expect(['E11', 'E12', 'E7']).toContain(a.contenu.blocs.find((b) => b.type === 'intermittents')!.exercices[0]!.id);
   });
 
-  it('Puissance B, au gym : F25 en premier, F1 à 85 %, F7, F9 ou F26 en alternance, F10', () => {
+  it('Puissance B, au gym : F25 en premier, F1 à 85 %, F7, F26 chaque semaine (F9 exclu), F10', () => {
     const force = (n: number) => detailler(n).seances.find((s) => s.type === 'B' && !s.test)!.contenu.blocs.find((b) => b.type === 'force')!.exercices;
     const f13 = force(13);
-    expect(f13.map((p) => p.id)).toEqual(['F25', 'F1', 'F7', expect.stringMatching(/^F(9|26)$/), 'F10']);
+    expect(f13.map((p) => p.id)).toEqual(['F25', 'F1', 'F7', 'F26', 'F10']);
     expect(f13[1]).toMatchObject({ series: 3, reps: { min: 3, max: 5 }, pourcentage1RM: 85 });
-    expect(force(11)[3]!.id).not.toBe(f13[3]!.id);
+    expect(force(11)[3]!.id).toBe('F26');
   });
 
   it('Force et vitesse : B au gym avec F1 4 × 4 à 6 ; C au gym avec F14, F16 et course facile sur tapis', () => {
@@ -226,9 +227,10 @@ describe('modèles de la section 7', () => {
     expect(b.contenu.blocs.find((x) => x.type === 'prevention')!.exercices.map((p) => p.id)).toEqual(['M1', 'M10', 'M11']);
   });
 
-  it('D : haut du corps et tronc, cardio sans impact E10 tant que E3 n’est pas adopté, E3 continu s’il l’est', () => {
+  it('D : haut du corps et tronc ; plus de vélo ni de rameur (E10 en réserve), E3 continu s’il est adopté', () => {
     const d = detailler(4, { nbSeances: 4 }).seances.find((s) => s.type === 'D')!;
-    expect(ids(d)).toContain('E10');
+    expect(idsHorsEchauffement(d)).not.toContain('E10');
+    expect(blocs(d)).not.toContain('intermittents');
     const adopte = detailler(4, { nbSeances: 4 }, { statuts: { E3: 'valide' } }).seances.find((s) => s.type === 'D')!;
     expect(prescription(adopte, 'E3')).toMatchObject({ role: 'cardio', minutes: 20 });
   });
@@ -253,8 +255,9 @@ describe('rotation', () => {
   });
 
   it('le tronc alterne toutes les 2 semaines', () => {
+    // F20 est exclu : avec seulement F19 et F22, il n'y a plus rien à faire tourner. F21 gardé après son essai.
     const tronc = (n: number) =>
-      idsHorsEchauffement(detailler(n, { nbSeances: 4 }).seances.find((s) => s.type === 'D')!).filter((id) => /^F(19|2[0-3])$/.test(id));
+      idsHorsEchauffement(detailler(n, { nbSeances: 4 }, { statuts: { F21: 'valide' } }).seances.find((s) => s.type === 'D')!).filter((id) => /^F(19|2[0-3])$/.test(id));
     // S11 et S12 forment un bloc de 2 semaines, S13 et S14 le suivant (S12, semaine de tournoi, n'a pas de D).
     expect(tronc(13)).toEqual(tronc(14));
     expect(tronc(13)).not.toEqual(tronc(11));
@@ -385,11 +388,12 @@ describe('matchs (section 4)', () => {
     expect(c.contenu.messages).toContain('1 match cette semaine : intermittents réduits de moitié.');
   });
 
-  it('C le lendemain du match : intermittents sur vélo ou rameur (E10), sans M7 ni M8', () => {
+  it('C le lendemain du match : sans course ni vélo (E10 en réserve), sans M7 ni M8', () => {
     const p = detailler(8, { joursDisponibles: ['2027-01-11', '2027-01-14', '2027-01-16'] });
     const c = p.seances.find((s) => s.type === 'C')!;
     expect(c.variante).toBe('sans-course');
-    expect(ids(c)).toContain('E10');
+    expect(idsHorsEchauffement(c)).not.toContain('E10');
+    expect(blocs(c)).not.toContain('intermittents');
     expect(c.contenu.course).toBe(false);
   });
 
@@ -412,8 +416,8 @@ describe('matchs (section 4)', () => {
     const jour = p.seances.find((s) => s.date === '2027-01-13')!;
     expect(jour.contenu.course).toBe(false);
     expect(jour.contenu.sauts).toBe(0);
-    // Décision de Lily : du cardio très facile est permis, facultatif.
-    expect(blocs(jour)).toEqual(['echauffement', 'force', 'cardio', 'prevention']);
+    // Le cardio très facile sur vélo ou rameur n'est plus proposé (E10 en réserve, 14 décembre 2026).
+    expect(blocs(jour)).toEqual(['echauffement', 'force', 'prevention']);
     expect(ids(jour)).not.toContain('P1');
   });
 });

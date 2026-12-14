@@ -4,7 +4,7 @@ import { calculerSaison } from '../stockage/saison';
 import { DONNEES_VIDES, type Donnees, type ResultatExercice, type ResultatSeance } from '../stockage/types';
 import { genererCalendrier } from './calendrier';
 import type { Prescription, SeanceDetaillee } from './contenu';
-import { joursEntre } from './dates';
+import { ajouterJours, joursEntre } from './dates';
 import { chargePrevue, chargeRetenue, estimation1RM, maximumEstime, suiviDouleurs } from './progression';
 
 const cal = genererCalendrier(SAISON_2026_2027);
@@ -162,8 +162,46 @@ describe('charge prévue', () => {
     const d = donnees();
     faire(d, 1, 'B', { 'force:F1': { series: series(3, 8, 40), unite: 'kg' } });
     const b3 = seanceDe(d, 3, 'B');
-    // 40 × 0,85 = 34 → 32,5 kg (cran du dessous).
-    expect(chargePrevue(cal, d, b3.date, 'fondation', prescription(b3, 'F1'))).toMatchObject({ charge: 32.5 });
+    // 40 × 0,85 = 34 → 35 kg (poids disponible le plus proche, décision du 14 décembre 2026).
+    expect(chargePrevue(cal, d, b3.date, 'fondation', prescription(b3, 'F1'))).toMatchObject({ charge: 35 });
+  });
+
+  it('retour après une pause : avec de grands écarts entre les poids, −15 % ne devient pas −50 %', () => {
+    const d = donnees();
+    d.preferences.crans = { halteres: { lb: 10 } };
+    d.preferences.unites.F7 = 'lb';
+    faire(d, 1, 'B', { 'force:F7': { series: series(3, 8, 20), unite: 'lb' } });
+    const b3 = seanceDe(d, 3, 'B');
+    // 20 × 0,85 = 17 → 20 lb (avant : 10 lb, le cran du dessous).
+    expect(chargePrevue(cal, d, b3.date, 'fondation', prescription(b3, 'F7'))?.charge).toBe(20);
+  });
+
+  it('les matchs et tournois comptent comme de l’entraînement pour la règle des 10 jours (décision du 14 décembre 2026)', () => {
+    const d = donnees();
+    faire(d, 1, 'B', { 'force:F1': { series: series(3, 8, 40), unite: 'kg' } });
+    const b3 = seanceDe(d, 3, 'B');
+    d.choix[2] = { ...(d.choix[2] ?? { nbSeances: 3, joursDisponibles: [] }), matchsSupplementaires: [ajouterJours(b3.date, -4)] };
+    const p = chargePrevue(cal, d, b3.date, 'fondation', prescription(b3, 'F1'))!;
+    expect(p.charge).toBe(40);
+    expect(p.explication).not.toContain('−15 %');
+  });
+
+  it('« trop facile » coché : +2 crans, comme 4 répétitions de plus (décision du 14 décembre 2026)', () => {
+    const d = donnees();
+    faire(d, 1, 'B', { 'force:F1': { series: series(3, 8, 40), unite: 'kg', avis: { ressenti: 'trop-facile' } } });
+    const b2 = seanceDe(d, 2, 'B');
+    // 40 + 2 × 2,5 = 45 kg, c'est plus de 10 % : 10 % au plus, donc +1 cran.
+    expect(chargePrevue(cal, d, b2.date, 'fondation', prescription(b2, 'F1'))).toMatchObject({ charge: 42.5, explication: expect.stringContaining('trop facile') });
+  });
+
+  it('« trop facile » quand le poids suivant est trop loin : plus de répétitions', () => {
+    const d = donnees();
+    d.preferences.crans = { barre: { lb: 10 } };
+    d.preferences.unites.F1 = 'lb';
+    faire(d, 1, 'B', { 'force:F1': { series: series(3, 8, 50), unite: 'lb', avis: { ressenti: 'trop-facile' } } });
+    const b2 = seanceDe(d, 2, 'B');
+    // 60 lb ferait +20 % : même charge, une répétition de plus.
+    expect(chargePrevue(cal, d, b2.date, 'fondation', prescription(b2, 'F1'))).toMatchObject({ charge: 50, reps: 9, explication: expect.stringContaining('trop facile') });
   });
 
   it('affûtage : la dernière charge lourde utilisée', () => {
@@ -195,14 +233,14 @@ describe('course facile, sprints et sauts d’une semaine à l’autre', () => {
     expect(etape(e, 2)).toBe(1);
   });
 
-  it('douleur de 5 ou plus (tibias ou genou) : la course recule et la suivante passe sur vélo ou rameur', () => {
+  it('douleur de 5 ou plus (tibias ou genou) : la course recule et la suivante est sautée (plus de vélo ni de rameur)', () => {
     const d = donnees();
     faire(d, 1, 'C', {}, { douleurs: { tibias: 0 } });
     faire(d, 2, 'A', {}, { douleurs: { genou: 5 } });
     expect(suiviDouleurs(d).courseEnCardioApres).toBe(seanceDe(d, 2, 'A').date);
     const c2 = seanceDe(d, 2, 'C');
     expect(c2.contenu.blocs.some((b) => b.type === 'course')).toBe(false);
-    expect(c2.contenu.blocs.flatMap((b) => b.exercices).some((p) => p.remplaceCourse)).toBe(true);
+    expect(c2.contenu.messages).toContain('Pas de course cette fois : douleur après la dernière course. La course reprend la fois suivante.');
     expect(etape(d, 3)).toBe(1);
   });
 

@@ -70,7 +70,7 @@ describe('calendrier à colorier', () => {
 describe('objectifs de départ', () => {
   const config = {
     ...SAISON_2026_2027,
-    niveau: { ...SAISON_2026_2027.niveau!, chargesActuelles: { F1: { charge: 40, reps: 8, unite: 'kg' as const }, F9: { charge: 10, reps: 10, unite: 'kg' as const } } },
+    niveau: { ...SAISON_2026_2027.niveau!, chargesActuelles: { F1: { charge: 40, reps: 8, unite: 'kg' as const }, F10: { charge: 10, reps: 10, unite: 'kg' as const } } },
   };
   const cal = genererCalendrier(config);
   const d = structuredClone(DONNEES_VIDES);
@@ -85,8 +85,8 @@ describe('objectifs de départ', () => {
   it('mouvement testé : % du maximum tiré de la charge actuelle ; autre exercice : objectif pour ses répétitions', () => {
     // 53,3 × 70 % × 0,95 = 35,5 → 35 kg.
     expect(chargePrevue(cal, d, b.date, 'fondation', p('F1'))?.charge).toBe(35);
-    // F9 : 10 × (1 + 12 ÷ 30) = 14 → pour 8 répétitions et 2 en réserve : 10,5 → 10 kg (haltères, 2 kg).
-    expect(chargePrevue(cal, d, b.date, 'fondation', p('F9'))).toMatchObject({ charge: 10, explication: expect.stringContaining('charge actuelle') });
+    // F10 : 10 × (1 + 12 ÷ 30) = 14 → pour 10 répétitions et 2 en réserve : 10 kg.
+    expect(chargePrevue(cal, d, b.date, 'fondation', p('F10'))).toMatchObject({ charge: 10, explication: expect.stringContaining('charge actuelle') });
   });
 
   it('allures connues : objectif en min/km avant le premier test demi-Cooper', () => {
@@ -118,7 +118,7 @@ describe('commentaires et plan', () => {
       date: b.date,
       semaine: 1,
       seance: b,
-      exercices: { 'force:F9': { series: [{ reps: 8, charge: 10 }], unite: 'kg', avis: { ressenti: 'trop-dur', commentaire: 'Équilibre difficile' } } },
+      exercices: { 'force:F10': { series: [{ reps: 8, charge: 10 }], unite: 'kg', avis: { ressenti: 'trop-dur', commentaire: 'Équilibre difficile' } } },
       terminee: true,
       modifieLe: b.date,
       effort: 7,
@@ -127,6 +127,6 @@ describe('commentaires et plan', () => {
     expect(texte).toContain('ressenti : trop dur');
     expect(texte).toContain('« Équilibre difficile »');
     const plan = etatDuPlan(calculerSaison(cal, d, '2026-11-28'), d, '2026-11-28', cal.config.echeance);
-    expect(plan).toMatchObject({ semaine: 1, seancesFaites: 1, tonnage: 160 });
+    expect(plan).toMatchObject({ semaine: 1, seancesFaites: 1, tonnage: 80 });
   });
 });

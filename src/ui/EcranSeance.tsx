@@ -194,7 +194,7 @@ export function EcranSeance({ date }: { date: string }) {
           />
         ))}
         {(['tibias', 'genou'] as const).some((z) => (resultat?.douleurs?.[z] ?? 0) >= 5) && (
-          <p className="aide">Douleur de 5 ou plus : la course recule d'une étape, et la prochaine passe sur vélo ou rameur.</p>
+          <p className="aide">Douleur de 5 ou plus : la course recule d'une étape, et la prochaine course est sautée.</p>
         )}
         {(resultat?.douleurs?.chevilles ?? 0) >= 5 && <p className="aide">Douleur de 5 ou plus aux chevilles : la pliométrie revient au niveau précédent.</p>}
         <div className="actions">
@@ -297,7 +297,7 @@ type Ressenti = keyof typeof RESSENTIS;
  * Ressenti et commentaire sur un exercice : ils servent à adapter le programme plus tard.
  * Repliés par défaut : on ne les ouvre que si quelque chose sort de l'ordinaire.
  */
-function Avis({ valeur, onChange }: { valeur: ResultatExercice; onChange: (r: ResultatExercice) => void }) {
+function Avis({ valeur, onChange, charge }: { valeur: ResultatExercice; onChange: (r: ResultatExercice) => void; charge: boolean }) {
   const avis = valeur.avis ?? {};
   const [ouvert, setOuvert] = useState(!!(avis.ressenti || avis.commentaire));
   if (!ouvert) {
@@ -319,6 +319,7 @@ function Avis({ valeur, onChange }: { valeur: ResultatExercice; onChange: (r: Re
           </button>
         ))}
       </div>
+      {charge && avis.ressenti === 'trop-facile' && <p className="petit">La charge montera à la prochaine séance.</p>}
       <label className="champ champ-texte">
         <span className="champ-label">Ta note sur cet exercice (facultatif)</span>
         <textarea
@@ -497,7 +498,7 @@ function Fiche({
                 </div>
               </fieldset>
             )}
-            <Avis valeur={valeur} onChange={onChange} />
+            <Avis valeur={valeur} onChange={onChange} charge={avecCharge(p)} />
             {raisons ? (
               <div className="segments raisons">
                 {(Object.keys(RAISONS) as RaisonPasFait[]).map((r) => (

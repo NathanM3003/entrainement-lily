@@ -60,7 +60,11 @@ function decouperCelluleExercice(cellule) {
 }
 
 function statutDepuis(cellule) {
-  if (/^Validé/.test(cellule)) return { statut: 'valide' };
+  if (/^Validé/.test(cellule)) {
+    // « Validé. Réserve : … » : exercice gardé (échauffement), mais jamais programmé automatiquement.
+    const note = sansGras(cellule).replace(/^Validé\.?\s*/, '');
+    return note ? { statut: 'valide', reserve: /réserve/i.test(note), noteStatut: note } : { statut: 'valide' };
+  }
   if (/À essayer/.test(cellule)) {
     const note = sansGras(cellule).replace(/^À essayer\.\s*/, '');
     return {

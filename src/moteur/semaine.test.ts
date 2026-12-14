@@ -31,7 +31,7 @@ describe('exemples des Règles', () => {
     // S8 : premier 4 contre 4 le mercredi 13 janvier.
     const p = planifierSemaine(cal, 8, { nbSeances: 3, joursDisponibles: ['2027-01-11', '2027-01-14', '2027-01-16'] });
     expect(resume(p)).toEqual(['2027-01-11 A', '2027-01-14 C sans course', '2027-01-16 B']);
-    expect(p.messages).toContain('Séance « haut du corps et course » en version sans course (vélo ou rameur) : elle tombe le lendemain du match.');
+    expect(p.messages).toContain('Séance « haut du corps et course » en version sans course (haut du corps et tronc seulement) : elle tombe le lendemain du match.');
   });
 
   it('2 matchs (mercredi et jeudi), 2 séances : lundi A, vendredi repos, samedi B', () => {
@@ -110,7 +110,7 @@ describe('placement des séances', () => {
     // Trois jours de suite : C entre A et B ne peut pas courir (2 jours de course de suite).
     const p = planifierSemaine(cal, 3, { nbSeances: 3, joursDisponibles: ['2026-12-07', '2026-12-08', '2026-12-09'] });
     expect(resume(p)).toEqual(['2026-12-07 A', '2026-12-08 C sans course', '2026-12-09 B']);
-    expect(p.messages).toEqual(['Séance « haut du corps et course » en version sans course (vélo ou rameur) : elle tombe à cause des jours choisis.']);
+    expect(p.messages).toEqual(['Séance « haut du corps et course » en version sans course (haut du corps et tronc seulement) : elle tombe à cause des jours choisis.']);
   });
 
   it('garde les 2 séances quand les jours se suivent : la seconde est plus légère pour les jambes', () => {
@@ -170,7 +170,7 @@ describe('placement des séances', () => {
 
   it('dit « lendemain du tournoi » le lundi qui suit un tournoi', () => {
     const p = planifierSemaine(cal, 10, { nbSeances: 3, joursDisponibles: ['2027-01-25', '2027-01-29', '2027-01-31'] });
-    expect(p.messages).toContain('Séance « haut du corps et course » en version sans course (vélo ou rameur) : elle tombe le lendemain du tournoi.');
+    expect(p.messages).toContain('Séance « haut du corps et course » en version sans course (haut du corps et tronc seulement) : elle tombe le lendemain du tournoi.');
   });
 
   it('ignore un match régulier annulé', () => {

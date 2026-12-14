@@ -106,17 +106,17 @@ Chaque tournoi compte 7 matchs de 4 contre 4 en 2 jours.
 | Phase | A (piste) | B (gym) | C (gym) |
 |---|---|---|---|
 | **Fondation** | Vitesse + course facile | Pliométrie + force du bas du corps | Force du haut du corps + course facile (tapis) |
-| **Force et vitesse** | Vitesse + intermittents (E5, E6, E8) | Pliométrie + force du bas du corps lourde (F1, F7, F9, F10) | Force du haut du corps (F14, F16, F13 ou F17, F18) et tronc + 10 min de course facile sur tapis |
-| **Puissance et répétition** | Vitesse maximale + sauts de patineur (P14) + répétition d'efforts (E11, E12, E7) | Pliométrie (P15, P10 à P12) + force et puissance (F25, F1, F7, F9 ou F26, F10) | Force du haut du corps (F14, F16 ou F17, F18) et tronc + vélo ou rameur (E10) |
+| **Force et vitesse** | Vitesse + intermittents (E5, E6, E8) | Pliométrie + force du bas du corps lourde (F1, F7, F9, F10 ; F26 à la place de F9 depuis le 14 décembre 2026) | Force du haut du corps (F14, F16, F13 ou F17, F18) et tronc + 10 min de course facile sur tapis |
+| **Puissance et répétition** | Vitesse maximale + sauts de patineur (P14) + répétition d'efforts (E11, E12, E7) | Pliométrie (P15, P10 à P12) + force et puissance (F25, F1, F7, F26, F10 ; F9 exclu le 14 décembre 2026) | Force du haut du corps (F14, F16 ou F17, F18) et tronc (plus de vélo ni de rameur depuis le 14 décembre 2026) |
 | **Affûtage** | Voir plus bas | Voir plus bas | Voir plus bas |
 
-**Version piste de C :** quand Lily indique qu'un jour n'est possible que sur la piste, C devient « sa course (course facile), puis pompes (F13) et gainage au sol (F19, F20, F22) ». B a toujours besoin d'un jour de gym.
+**Version piste de C :** quand Lily indique qu'un jour n'est possible que sur la piste, C devient « sa course (course facile), puis pompes (F13) et gainage au sol (F19, F20, F22) ». B a toujours besoin d'un jour de gym. *(F20 exclu le 14 décembre 2026.)*
 
-**D (4e séance, toutes les phases) :** force du haut du corps et tronc + cardio sans impact (vélo ou rameur : E10, ou E3 s'il est adopté). **Jamais de course** dans cette séance.
+**D (4e séance, toutes les phases) :** force du haut du corps et tronc + cardio sans impact (vélo ou rameur : E10, ou E3 s'il est adopté). **Jamais de course** dans cette séance. *(Depuis le 14 décembre 2026 : plus de vélo ni de rameur, voir la section 7, « Ajouts du 14 décembre 2026 ».)*
 
 **Durées indicatives, phase Force et vitesse (corrigées le 18 novembre 2026) :**
 - **A (piste) :** échauffement 15 min, vitesse 25 min, intermittents 20 min, prévention 10 min, plus le bloc d'agilité de janvier (10 min au plus). **Total : environ 1 h 20.**
-- **B (gym) :** échauffement 15 min, pliométrie 15 min, force 45 min (F1 en 4 × 4 à 6, F7 en 4 × 4 à 6, F9, F10), prévention 10 min. **Total : 1 h 25.** F8, F2 et F11 ne sont plus programmés.
+- **B (gym) :** échauffement 15 min, pliométrie 15 min, force 45 min (F1 en 4 × 4 à 6, F7 en 4 × 4 à 6, F9 puis F26 depuis le 14 décembre 2026, F10), prévention 10 min. **Total : 1 h 25.** F8, F2 et F11 ne sont plus programmés.
 - **C (gym) :** échauffement 15 min, force 40 min (F14 et F16 en 4 × 4 à 6, F13 ou F17, F18, tronc), 10 min de course facile sur tapis, prévention 10 min. **Total : environ 1 h 25.**
 
 ### Selon le nombre de séances choisi
@@ -189,13 +189,13 @@ Chaque exercice a une date « Dès » dans la banque. L'app le débloque automat
 **Charge pour les jambes :**
 - **élevée** : A, B, match, tournoi, séance de tests ;
 - **moyenne** : C avec de la course (course facile sur tapis, ou version piste) ;
-- **faible** : D, C sans course (vélo ou rameur), et C de la phase 3 au gym.
+- **faible** : D, C sans course (haut du corps et tronc seulement depuis le 14 décembre 2026), et C de la phase 3 au gym.
 
 **Règles :**
 1. Jamais deux jours de charge élevée de suite.
 2. Une séance le jour d'un match est permise seulement si Lily a mis ce jour disponible. Ce sera alors une séance à faible charge (haut du corps et tronc, sans course ni sauts, avec du cardio très facile si elle le veut). L'app ne l'utilise qu'en dernier recours.
 3. La veille d'un match : charge faible ou repos.
-4. Le lendemain d'un match : charge faible ou repos. Si C tombe ce jour-là, ses intermittents de course passent sur vélo ou rameur (E10).
+4. Le lendemain d'un match : charge faible ou repos. Si C tombe ce jour-là, ses intermittents de course passent sur vélo ou rameur (E10). *(Depuis le 14 décembre 2026 : plus de vélo ni de rameur, voir la section 7, « Ajouts du 14 décembre 2026 ».)*
 5. Jamais deux jours de course de suite, pour les tibias. Les sprints de A comptent comme de la course.
 6. A va sur le jour le plus frais, le plus loin des matchs. B passe ensuite, puis C et D.
 7. Si les jours choisis ne permettent pas de respecter les règles, l'app transforme une séance (par exemple C en version sans course) et l'explique à Lily. *Depuis le 8 décembre 2026, l'app ne retire plus de séance à cause des règles : voir la section 7, « Ajouts du 8 décembre 2026 ».*
@@ -291,6 +291,7 @@ Un match charge surtout les chevilles (changements de direction), les tibias (co
 | 1 à 3 répétitions au-dessus du prévu | +1 cran |
 | Exactement le prévu | Même charge |
 | Répétitions manquées sur une série | Même charge ; −1 cran si ça arrive 2 séances de suite |
+| « Trop facile » coché (*ajouté le 14 décembre 2026*) | Comme 4 répétitions de plus : **+2 crans** |
 
 - **Si Lily a pris une charge plus lourde que prévu,** cette charge devient la nouvelle base.
 - **Un cran :**
@@ -327,7 +328,7 @@ Un match charge surtout les chevilles (changements de direction), les tibias (co
 |---|---|
 | 0 à 2 | La progression continue |
 | 3 ou 4 | Elle garde la même étape ou le même niveau |
-| 5 ou plus, ou douleur le lendemain | Tibias : elle recule d'une étape, et la course suivante devient du cardio sans impact (E10, ou E3 s'il est adopté). Chevilles : retour au niveau de pliométrie précédent. |
+| 5 ou plus, ou douleur le lendemain | Tibias : elle recule d'une étape, et la course suivante devient du cardio sans impact (E10, ou E3 s'il est adopté ; sans E3, elle est sautée depuis le 14 décembre 2026). Chevilles : retour au niveau de pliométrie précédent. |
 | 5 ou plus pendant plus d'1 semaine | Elle met en pause les exercices liés à la zone et conseille de voir la physio |
 
 ### Sprints
@@ -360,7 +361,7 @@ Un match charge surtout les chevilles (changements de direction), les tibias (co
 ### Fatigue, absences et records
 - **Note globale de 9 ou plus :** la séance suivante ne progresse pas.
 - ~~**Note globale de 9 ou plus à 2 séances dans la même semaine :** la semaine suivante devient légère.~~ *Retiré le 18 novembre 2026 à la demande de Lily : elle veut continuer le programme même après des séances intenses.*
-- **Retour après 10 jours ou plus sans entraînement :** charges à −15 % (*−20 % avant le 18 novembre 2026, changé à la demande de Lily*), et la course recule d'une étape.
+- **Retour après 10 jours ou plus sans entraînement :** charges à −15 % (*−20 % avant le 18 novembre 2026, changé à la demande de Lily*), et la course recule d'une étape. *Depuis le 14 décembre 2026 : les matchs et tournois comptent comme de l'entraînement, et le −15 % est arrondi au poids disponible le plus proche.*
 - **Le principe à retenir :** les bonnes performances font progresser les charges et les allures, **jamais le volume de course ni le nombre de sauts.** Ce sont eux qui menacent les tibias et les chevilles.
 - Les records (charges, tests, sprints, sauts, E8) alimentent les badges et les graphiques.
 
@@ -420,7 +421,7 @@ Un match charge surtout les chevilles (changements de direction), les tibias (co
 ### Modèles de séances et rotation
 
 **Règle de rotation :**
-- Les exercices principaux restent fixes pendant toute une phase, pour mesurer la progression : F1, F7, F9, F10, F14, F16.
+- Les exercices principaux restent fixes pendant toute une phase, pour mesurer la progression : F1, F7, F9, F10, F14, F16. *(F9 exclu le 14 décembre 2026 : F26 le remplace.)*
 - Les autres exercices alternent toutes les 2 semaines entre les options listées.
 - Éducatifs, sprints, sauts et intermittents : rotation chaque semaine dans le niveau permis.
 - Aucune rotation en semaine légère ni pendant l'affûtage.
@@ -445,18 +446,18 @@ Un match charge surtout les chevilles (changements de direction), les tibias (co
   - prévention : M1, M7, M8.
 - **B (pliométrie + force du bas du corps) :**
   - pliométrie : P1 ou P3, plus 1 ou 2 exercices parmi P4, P5, P6, P9, P13 (40 à 60 sauts au total), et A2 ;
-  - force : F1 3 × 8 à 10, F7 3 × 8 par côté, F9 3 × 8 par côté, F10 3 × 10 à 12, A3 3 × 6 par côté ;
+  - force : F1 3 × 8 à 10, F7 3 × 8 par côté, F9 3 × 8 par côté, F10 3 × 10 à 12, A3 3 × 6 par côté ; *(F9 exclu le 14 décembre 2026 : F26 le remplace.)*
   - prévention : M1, M10, M3.
 - **C (force du haut du corps + course facile) :**
   - force : F14 3 × 8 à 10, F16 3 × 8 à 10, F13 ou F17 3 × 8 à 10, F18 3 × 12 à 15 ;
-  - tronc : 2 exercices parmi F19, F20, F21, F22, F23 ;
+  - tronc : 2 exercices parmi F19, F20, F21, F22, F23 ; *(F20 exclu le 14 décembre 2026.)*
   - course facile selon l'étape ;
   - prévention : M1, M7, M8.
 
 **Force et vitesse** (*réorganisé le 18 novembre 2026 : le gym n'a pas de piste*)
 - **A (piste) :** 2 éducatifs ; accélérations V5, V6 ou V7 (rotation) 6 à 8 ; V9 ou V11 3 à 5 ; intermittents E5, E6 ou E8 (rotation chaque semaine), sauf à 2 séances ; prévention M1, M7, M8.
-- **B (gym) :** pliométrie (niveau 3, plus P4, P5, P6, P9 ou P13, 50 à 70 sauts) ; F1 4 × 4 à 6, F7 4 × 4 à 6 par côté, F9 3 × 8 par côté, F10 3 × 10 à 12 ; à 2 séances, F14 et F16 4 × 4 à 6 en plus ; prévention M1, M10.
-- **C (gym) :** F14 4 × 4 à 6, F16 4 × 4 à 6, F13 ou F17 3 × 8 à 10, F18, 2 exercices de tronc, 10 min de course facile sur tapis (vélo ou rameur près d'un match) ; prévention M1, M7, M8.
+- **B (gym) :** pliométrie (niveau 3, plus P4, P5, P6, P9 ou P13, 50 à 70 sauts) ; F1 4 × 4 à 6, F7 4 × 4 à 6 par côté, F9 3 × 8 par côté, F10 3 × 10 à 12 ; à 2 séances, F14 et F16 4 × 4 à 6 en plus ; prévention M1, M10. *(F9 exclu le 14 décembre 2026 : F26 le remplace.)*
+- **C (gym) :** F14 4 × 4 à 6, F16 4 × 4 à 6, F13 ou F17 3 × 8 à 10, F18, 2 exercices de tronc, 10 min de course facile sur tapis (vélo ou rameur près d'un match ; rien depuis le 14 décembre 2026) ; prévention M1, M7, M8.
 - F8, F2 et F11 ne sont plus programmés (pour garder B sous 1 h 30). Tronc comme en Fondation.
 
 **Puissance et répétition**
@@ -468,18 +469,18 @@ Un match charge surtout les chevilles (changements de direction), les tibias (co
   - prévention : M1, M7, M8.
 - **B (gym : pliométrie + force et puissance du bas du corps) :**
   - pliométrie : P15, plus P10, P11 ou P12 (60 à 80 sauts au total) ;
-  - force : F25 4 × 4 à 5 (en premier), F1 3 × 3 à 5, F7 3 × 4 à 6 par côté, F9 3 × 6 par côté ou F26 4 × 8 à 10 (en alternance toutes les 2 semaines), F10 3 × 8 à 10 ;
+  - force : F25 4 × 4 à 5 (en premier), F1 3 × 3 à 5, F7 3 × 4 à 6 par côté, F9 3 × 6 par côté ou F26 4 × 8 à 10 (en alternance toutes les 2 semaines ; F26 chaque semaine depuis que F9 est exclu, le 14 décembre 2026), F10 3 × 8 à 10 ;
   - à 2 séances, F14 et F16 3 × 6 à 8 en plus ;
   - prévention : M1, M10, M11.
 - **C (gym : haut du corps et tronc + vélo) :**
   - F14 3 × 6 à 8, F16 ou F17 3 × 6 à 8 ;
   - tronc : 3 exercices parmi F19 à F23, plus F18 ;
-  - vélo ou rameur (E10) ;
+  - vélo ou rameur (E10) ; *(Depuis le 14 décembre 2026 : plus de vélo ni de rameur, voir la section 7, « Ajouts du 14 décembre 2026 ».)*
   - prévention : M1, M20.
 
 **D (toutes les phases)**
 - Force : F13, F16 ou F17, F18, plus 2 exercices de tronc.
-- Cardio sans impact : E3 continu en Fondation s'il est adopté, sinon E10 (*corrigé le 18 novembre 2026 ; la version précédente disait « E2 réduit », mais E2 est de la course*) ; E10 dans les phases 2 et 3.
+- Cardio sans impact : E3 continu en Fondation s'il est adopté, sinon E10 (*corrigé le 18 novembre 2026 ; la version précédente disait « E2 réduit », mais E2 est de la course*) ; E10 dans les phases 2 et 3. *(Depuis le 14 décembre 2026 : plus de vélo ni de rameur, voir la section 7, « Ajouts du 14 décembre 2026 ».)*
 - Prévention : M1.
 - Jamais de course.
 
@@ -598,7 +599,7 @@ Pour 2026-2027, cela ne met pas de bloc en S10 (semaine légère avec un match).
 **Décisions du 18 novembre 2026** (réponses aux questions de l'étape 3) :
 1. **M20 avec 3 séances par semaine :** pas de report. Si aucune séance ne lui laisse de place de S1 à S3, M20 n'est pas essayé, et F18 reste.
 2. **A8 et A9 en S8 :** les deux sont essayés dans le même bloc de la séance B, comme le dit le tableau de la section 3. C'est la seule exception à « 1 essai par séance ».
-3. **Cardio de la séance D en Fondation :** E3 s'il est adopté, sinon E10. Jamais E2, puisque D ne contient jamais de course.
+3. **Cardio de la séance D en Fondation :** E3 s'il est adopté, sinon E10. Jamais E2, puisque D ne contient jamais de course. *(Depuis le 14 décembre 2026 : plus de vélo ni de rameur, voir la section 7, « Ajouts du 14 décembre 2026 ».)*
 4. **Séance C de la phase Force et vitesse :** F13, puis F17 ou F16 en alternance, F18 et 2 exercices de tronc.
 5. **Charges de la phase Puissance :** F14 et F16 (3 × 6 à 8) auront un pourcentage du 1RM plus bas que 85 %, à fixer à l'étape 5.
 
@@ -636,7 +637,7 @@ Pour 2026-2027, cela ne met pas de bloc en S10 (semaine légère avec un match).
   - Lily commence au niveau 2, celui des modèles de la Fondation.
   - Une séance compte pour passer au niveau suivant seulement si elle contient le niveau atteint. Une séance B avec P1 seul ne compte donc pas.
 - **Douleur de 5 ou plus pendant plus d'une semaine :**
-  - tibias ou genou : sprints retirés, course facile et intermittents sur vélo ou rameur ;
+  - tibias ou genou : sprints retirés, course facile et intermittents sur vélo ou rameur (retirés depuis le 14 décembre 2026) ;
   - chevilles : pliométrie et blocs de changements de direction retirés ;
   - dans les deux cas, un message conseille de voir la physio.
 - **Retour après 10 jours :** compté depuis la dernière séance terminée.
@@ -771,7 +772,7 @@ Lily a relu tous les choix des sections ci-dessus. Ceux qui ne sont pas listés 
 **Changements demandés, appliqués dans l'app et dans ce document :**
 - **Dimanche :** pas de course ni de séance chargée le dimanche quand c'est évitable, **seulement si Lily a prévu de s'entraîner le lundi suivant** (le lundi est coché dans les jours disponibles de la semaine d'après).
 - **Choix des jours :** Lily choisit ses jours chaque semaine en ne cochant que ceux où elle veut s'entraîner ; l'app place les séances sur ces jours. L'exemple des 2 matchs n'est qu'une illustration. Pas de déplacement manuel d'une séance (décision de Nathan).
-- **Séance le jour d'un match :** du cardio très facile est permis (vélo ou rameur, 10 à 15 min, facultatif). Lily ne prévoit pas de séance les jours de match, mais garde la possibilité.
+- **Séance le jour d'un match :** du cardio très facile est permis (vélo ou rameur, 10 à 15 min, facultatif ; plus proposé depuis le 14 décembre 2026). Lily ne prévoit pas de séance les jours de match, mais garde la possibilité.
 - **Course facile :** une course manquée n'arrête pas la progression. L'étape avance si au moins une course de la semaine a été faite sans douleur. Une semaine sans aucune course garde l'étape.
 - **Allures :** toujours en min/km (c'est le réglage par défaut), sans la vitesse du tapis en km/h.
 - **Plus de note de douleur le lendemain matin :** trop de gestion. Seules les notes juste après la séance comptent.
@@ -860,3 +861,13 @@ Le gym n'a pas de piste. Proposition faite à Lily, puis ses réponses :
   2. sinon, le même nombre de séances, avec une ou plusieurs séances remplacées par une plus légère pour les jambes (D, puis C), en gardant le plus possible A, puis B ;
   3. sinon (ses seuls jours sont le jour d'un match, la veille, le lendemain, juste avant un tournoi ou pendant la récupération après un tournoi), les séances habituelles placées avec le moins d'entorses possible. L'app le dit et donne un conseil de prudence pour chaque entorse : écouter ses jambes, baisser les charges ou les sauts, passer la course sur vélo ou rameur si les tibias tirent.
   - Les plafonds restent : 2 séances au plus la semaine d'un tournoi et en période allégée (choix confirmé par Nathan). L'app retire encore une séance seulement si Lily donne moins de jours que de séances, ou si les lieux imposés rendent un placement impossible.
+
+### Ajouts du 14 décembre 2026 (après 3 semaines d'entraînement, choix de Nathan)
+
+Tirés de la sauvegarde du 14 décembre 2026 et des commentaires de Lily.
+
+- **Plus de vélo ni de rameur dans les séances (E10).** Lily n'en veut plus (« Je ne veux plus ça »), et elle a refusé l'essai du cardio continu (E3). E10 passe en réserve dans la banque : il n'est plus programmé. Rien ne le remplace : les séances de haut du corps (C sans course, D, C de la phase 3) deviennent haut du corps et tronc seulement, environ 10 à 15 min plus courtes. Le cardio vient des courses et des matchs. Le vélo ou rameur facile de l'échauffement reste. Quand une course est remplacée à cause d'une douleur, elle est simplement sautée.
+- **F9 et F20 exclus** (Lily ne les aime pas). Le balancé de kettlebell (F26) remplace F9 dans la séance « sauts et force » de toutes les phases. F20 sort du tronc et de la version piste de C. Si Lily refuse F21 (à essayer), F22 le remplace au lieu de F20.
+- **« Trop facile » fait monter la charge.** Lily coche souvent « trop facile » mais entre les répétitions prévues à la dernière série, donc la charge ne montait pas. « Trop facile » compte maintenant comme 4 répétitions de plus : +2 crans à la séance suivante, avec les garde-fous habituels (10 % de hausse au plus, sinon des répétitions en plus ; pas de hausse après une séance notée 9 ou plus). Le maximum estimé en tient compte aussi, de même que les tests de charge cochés « trop facile ».
+- **Retour après 10 jours sans séance :** les matchs et tournois comptent comme de l'entraînement. Le −15 % est arrondi au poids disponible le plus proche, pour qu'un écart de 10 lb entre les poids ne transforme pas −15 % en −50 %.
+- **Séance à venir avec seulement un commentaire ou une décision d'essai :** elle n'est plus figée et suit les changements de l'app. Une vraie saisie (série, « Pas fait », note d'effort…) la fige, comme avant.

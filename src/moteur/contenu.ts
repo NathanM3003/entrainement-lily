@@ -152,7 +152,7 @@ export interface EtatContenu {
   /** Douleur de 5 ou plus depuis plus d'une semaine : course (tibias, genou) ou pliométrie (chevilles) en pause. */
   pauseCourse?: boolean;
   pausePlio?: boolean;
-  /** La première course facile après cette date passe sur vélo ou rameur (douleur après la dernière course). */
+  /** La première course facile après cette date est remplacée par du cardio sans impact, ou retirée (douleur après la dernière course). */
   courseEnCardioApres?: DateISO;
   /** VMA en km/h (test demi-Cooper), pour traduire les allures. */
   vma?: number;
@@ -541,11 +541,16 @@ function courseFacile(ctx: Ctx): Item[] {
   // Douleur après la dernière course (section 5) : la course suivante devient du cardio sans impact.
   const apresDouleur = ctx.etat.courseEnCardioApres && ctx.seance.date > ctx.etat.courseEnCardioApres && ctx.reste.cardio;
   if (ctx.etat.pauseCourse || apresDouleur) {
+    const cardio = cardioSansImpact(ctx, etape.minutes).map((it) => ({ ...it, p: { ...it.p, remplaceCourse: true } }));
     if (apresDouleur) {
       ctx.reste.cardio = false;
-      ctx.messages.push('Course remplacée par du cardio sans impact : douleur après la dernière course. La course reprend la fois suivante.');
+      ctx.messages.push(
+        cardio.length
+          ? 'Course remplacée par du cardio sans impact : douleur après la dernière course. La course reprend la fois suivante.'
+          : 'Pas de course cette fois : douleur après la dernière course. La course reprend la fois suivante.',
+      );
     }
-    return cardioSansImpact(ctx, etape.minutes).map((it) => ({ ...it, p: { ...it.p, remplaceCourse: true } }));
+    return cardio;
   }
   return item(
     'course',
@@ -558,10 +563,25 @@ function courseFacile(ctx: Ctx): Item[] {
   );
 }
 
-/** Cardio sans impact : E3 s'il est adopté, sinon E10 (sections 2 et 5). */
+/**
+ * Cardio sans impact : E3 s'il est adopté, sinon E10 (sections 2 et 5).
+ * Depuis le 14 décembre 2026, E10 est en réserve (Lily n'en veut plus) : sans E3, rien à la place.
+ */
 function cardioSansImpact(ctx: Ctx, minutes = 20): Item[] {
   if (dispo('E3', ctx)) return item('cardio', px('E3', 'cardio', { format: `${minutes} min à effort modéré`, minutes }));
-  return item('intermittents', intermittent('E10'));
+  return veloRameur(ctx);
+}
+
+/** Intervalles sur vélo ou rameur (E10), seulement s'il n'est pas en réserve ou exclu. */
+function veloRameur(ctx: Ctx, o: Options = {}): Item[] {
+  return dispo('E10', ctx) ? item('intermittents', intermittent('E10', o)) : [];
+}
+
+/** Charnière de hanche de la séance « sauts et force » : F9, sinon le balancé de kettlebell (F26 ; F9 exclu le 14 décembre 2026). */
+function charniere(ctx: Ctx, series: number, reps: Fourchette, o: Options = {}): Prescription | undefined {
+  if (dispo('F9', ctx)) return accessoire('F9', 'force-bas', series, reps, { parCote: true, ...o });
+  if (dispo('F26', ctx)) return px('F26', 'puissance', { series: 4, reps: f(8, 10), ...o });
+  return undefined;
 }
 
 /** Tronc : n exercices parmi F19 à F23, qui alternent toutes les 2 semaines. */
@@ -767,7 +787,7 @@ function fondation(ctx: Ctx): Item[] {
       ...item('pliometrie', dispo('A2', ctx) ? px('A2', 'freinage', { series: 3, reps: f(5), retrait: 6 }) : undefined),
       ...item('force', teste(ctx, 'F1', 'force-bas', 3, f(8, 10))),
       ...item('force', teste(ctx, 'F7', 'force-bas', 3, f(8))),
-      ...item('force', accessoire('F9', 'force-bas', 3, f(8), { parCote: true })),
+      ...item('force', charniere(ctx, 3, f(8))),
       ...item('force', accessoire('F10', 'force-bas', 3, f(10, 12))),
       ...item('force', dispo('A3', ctx) ? px('A3', 'freinage', { series: 3, reps: f(6), parCote: true, retrait: 6 }) : undefined),
       // Fondation à 2 séances : « pliométrie + force complète » (section 2).
@@ -805,7 +825,7 @@ function seanceD(ctx: Ctx): Item[] {
     ? []
     : ctx.phase === 'fondation'
       ? cardioSansImpact(ctx) // E3 continu s'il est adopté, sinon E10
-      : item('intermittents', intermittent('E10'));
+      : veloRameur(ctx);
   return [
     ...cardio,
     ...item('force', dispo('F13', ctx) ? accessoire('F13', 'force-haut', 3, f(8, 10), { retrait: 4 }) : undefined),
@@ -863,7 +883,7 @@ function forceVitesse(ctx: Ctx): Item[] {
       ...plio.map((p) => ({ bloc: 'pliometrie' as const, p })),
       ...item('force', teste(ctx, 'F1', 'force-bas', 4, f(4, 6))),
       ...item('force', teste(ctx, 'F7', 'force-bas', 4, f(4, 6))),
-      ...item('force', accessoire('F9', 'force-bas', 3, f(8), { parCote: true, retrait: 3 })),
+      ...item('force', charniere(ctx, 3, f(8), { retrait: 3 })),
       ...item('force', accessoire('F10', 'force-bas', 3, f(10, 12))),
       // 2 séances : force complète.
       ...(deuxSeances ? [teste(ctx, 'F14', 'force-haut', 4, f(4, 6)), teste(ctx, 'F16', 'force-haut', 4, f(4, 6))].map((p) => ({ bloc: 'force' as const, p })) : []),
@@ -879,8 +899,8 @@ function forceVitesse(ctx: Ctx): Item[] {
       ...tirageOuPompes(ctx, f(8, 10)),
       ...tirageVisage(ctx),
       ...tronc(ctx, 2),
-      // Course facile sur le tapis du gym ; vélo ou rameur près d'un match ; rien avec 2 matchs (section 4).
-      ...(deuxMatchs ? [] : ctx.sansCourse ? item('intermittents', intermittent('E10')) : item('course', px('E2', 'course', { format: '10 min', minutes: 10, pctVMA: f(60, 70), allure: 'Allure facile' }))),
+      // Course facile sur le tapis du gym ; vélo ou rameur près d'un match (rien depuis que E10 est en réserve) ; rien avec 2 matchs (section 4).
+      ...(deuxMatchs ? [] : ctx.sansCourse ? veloRameur(ctx) : item('course', px('E2', 'course', { format: '10 min', minutes: 10, pctVMA: f(60, 70), allure: 'Allure facile' }))),
       ...prevention(ctx, ['M1', 'M7', 'M8'], !deuxMatchs && !ctx.sansCourse),
     ];
   }
@@ -916,7 +936,8 @@ function puissanceRepetition(ctx: Ctx): Item[] {
         ? [dosage(cote), dosage(uneJambe)]
         : remplirSauts(ctx, [['P10', 'P11', 'P12', 'P15'], ['P4', 'P5', 'P6', 'P9', 'P13']], f(60, 80), 3);
     // F9 et le balancé de kettlebell (F26) alternent toutes les 2 semaines, pour tenir en 1 h 30.
-    const alterne = r2(ctx) % 2 === 0 ? accessoire('F9', 'force-bas', 3, f(6), { parCote: true, retrait: 3 }) : px('F26', 'puissance', { series: 4, reps: f(8, 10), retrait: 3 });
+    // Sans F9 (exclu le 14 décembre 2026), F26 chaque semaine.
+    const alterne = r2(ctx) % 2 === 0 && dispo('F9', ctx) ? accessoire('F9', 'force-bas', 3, f(6), { parCote: true, retrait: 3 }) : px('F26', 'puissance', { series: 4, reps: f(8, 10), retrait: 3 });
     return [
       ...plio.map((p) => ({ bloc: 'pliometrie' as const, p })),
       ...item('force', px('F25', 'puissance', { series: 4, reps: f(4, 5), note: 'En premier' })),
@@ -942,7 +963,7 @@ function puissanceRepetition(ctx: Ctx): Item[] {
       ...tronc(ctx, 3),
       ...(dispo('F18', ctx) ? item('force', accessoire('F18', 'force-haut', 3, f(12, 15), { retrait: 4 })) : []),
       // Ses efforts répétés sont passés sur la piste : il garde du cardio sans impact.
-      ...(ctx.jourDeMatch ? [] : item('intermittents', intermittent('E10'))),
+      ...(ctx.jourDeMatch ? [] : veloRameur(ctx)),
       ...prevention(ctx, ['M1', 'M20'], false),
     ];
   }
@@ -995,7 +1016,7 @@ function affutage(ctx: Ctx): Item[] {
   }
   if (type === 'C') {
     return [
-      ...(ctx.sansCourse ? item('intermittents', intermittent('E10', { reps: f(6) })) : item('intermittents', dispo('E12', ctx) ? intermittent('E12', { reps: f(4) }) : undefined)),
+      ...(ctx.sansCourse ? veloRameur(ctx, { reps: f(6) }) : item('intermittents', dispo('E12', ctx) ? intermittent('E12', { reps: f(4) }) : undefined)),
       ...['M15', 'M16', 'M17'].filter((id) => dispo(id, ctx)).map((id) => ({ bloc: 'mobilite' as const, p: dosage(id) })),
       ...prevention(ctx, ['M1', 'M7', 'M8'], !ctx.sansCourse),
     ];
@@ -1232,10 +1253,15 @@ function ajusterProgression(items: Item[], ctx: Ctx): Item[] {
     }
   }
   if (etat.pauseCourse) {
+    // Intermittents de course : sur vélo ou rameur (E10), ou retirés si E10 est en réserve (décision du 14 décembre 2026).
+    const velo = dispo('E10', ctx);
     resultat = resultat
       .filter((it) => !sprint(it) && it.p.id !== 'A1')
+      .filter((it) => velo || !(it.p.role === 'intermittent' && it.p.id !== 'E10'))
       .map((it) => (it.p.role === 'intermittent' && it.p.id !== 'E10' ? { ...it, p: intermittent('E10', { remplaceCourse: true }) } : it));
-    ctx.messages.push('Course en pause (douleur depuis plus d’une semaine) : sprints retirés, cardio sur vélo ou rameur.');
+    ctx.messages.push(
+      velo ? 'Course en pause (douleur depuis plus d’une semaine) : sprints retirés, cardio sur vélo ou rameur.' : 'Course en pause (douleur depuis plus d’une semaine) : sprints et intermittents retirés.',
+    );
   }
   if (etat.pausePlio && resultat.some((it) => it.bloc === 'pliometrie' && it.p.role === 'plio')) {
     resultat = resultat.filter((it) => !(it.bloc === 'pliometrie' && it.p.role === 'plio'));
@@ -1287,10 +1313,13 @@ function composerSeance(ctx: Ctx): ContenuSeance {
   if (ctx.jourDeMatch) {
     corps = jourDeMatch(corps);
     // Décision de Lily (18 novembre 2026) : du cardio très facile est permis le jour d'un match, s'il y a une séance.
-    corps.push({
-      bloc: 'cardio',
-      p: px('E10', 'cardio', { nom: 'Vélo ou rameur, très facile', format: '10 à 15 min, facultatif', minutes: 12, note: 'Sans forcer : le match passe avant.' }),
-    });
+    // Plus de vélo ni de rameur depuis le 14 décembre 2026 (E10 en réserve).
+    if (dispo('E10', ctx)) {
+      corps.push({
+        bloc: 'cardio',
+        p: px('E10', 'cardio', { nom: 'Vélo ou rameur, très facile', format: '10 à 15 min, facultatif', minutes: 12, note: 'Sans forcer : le match passe avant.' }),
+      });
+    }
   }
 
   if (seance.express && !seance.test) corps = versionExpress(corps, ctx, messages);

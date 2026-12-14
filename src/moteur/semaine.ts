@@ -46,7 +46,7 @@ export interface SeancePlanifiee {
   date: DateISO;
   type: TypeSeance;
   libelle: string;
-  /** « sans-course » : la course ou les intermittents passent sur vélo ou rameur (E10). */
+  /** « sans-course » : sans course ni intermittents (le vélo ou rameur E10 est en réserve depuis le 14 décembre 2026). */
   variante: 'normale' | 'sans-course';
   /** Fondation à 2 séances : contenu de la colonne « 2 » de la section 2. */
   deuxSeances: boolean;
@@ -169,7 +169,7 @@ function libelle(phase: Phase, mod: Modele, variante: SeancePlanifiee['variante'
     texte = LIBELLES[groupe][mod.type];
   }
   if (mod.test?.type === 'sprint') texte += ' + test de sprint';
-  return variante === 'sans-course' ? `${texte} (sans course : vélo ou rameur)` : texte;
+  return variante === 'sans-course' ? `${texte} (sans course)` : texte;
 }
 
 // ---------- Charge pour les jambes et course (section 3, « Placement des séances ») ----------
@@ -214,7 +214,7 @@ function lieuxPossibles(mod: Modele, phase: Phase, variante: SeancePlanifiee['va
       if (phase === 'affutage') return ['piste', 'gym'];
       return numero % 2 === 1 ? ['piste', 'gym'] : ['gym', 'piste'];
     case 'C':
-      if (variante === 'sans-course') return ['gym']; // vélo ou rameur
+      if (variante === 'sans-course') return ['gym']; // haut du corps et tronc
       if (phase === 'affutage') return ['piste']; // simulation de points
       return ['gym', 'piste'];
   }
@@ -790,7 +790,7 @@ export function planifierSemaine(
           : ctx.joursRecuperation.has(s.date)
             ? 'pendant la récupération après le tournoi'
             : 'à cause des jours choisis';
-      messages.push(`Séance ${nom(s.type)} en version sans course (vélo ou rameur) : elle tombe ${pres}.`);
+      messages.push(`Séance ${nom(s.type)} en version sans course (haut du corps et tronc seulement) : elle tombe ${pres}.`);
     }
     if (s.test === 'sprint' && ctx.dateSprint100 && s.date < ctx.dateSprint100) {
       messages.push('Le test de sprint attend la première séance de vitesse à partir du jour où le sprint à 100 % est permis.');
@@ -815,7 +815,7 @@ export function planifierSemaine(
     } else if (e.raison === 'charges-de-suite') {
       messages.push(`Deux journées chargées de suite (${dateCourteSemaine(ajouterJours(e.date, -1))} et ${jour}) : les jours choisis l'imposent. Vas-y plus doucement la deuxième fois si tu sens la fatigue.`);
     } else if (e.raison === 'courses-de-suite') {
-      messages.push(`Deux jours de course de suite (${dateCourteSemaine(ajouterJours(e.date, -1))} et ${jour}) : les jours choisis l'imposent. Surveille tes tibias ; si ça tire, fais la course du ${jour} sur vélo ou rameur.`);
+      messages.push(`Deux jours de course de suite (${dateCourteSemaine(ajouterJours(e.date, -1))} et ${jour}) : les jours choisis l'imposent. Surveille tes tibias ; si ça tire, saute la course du ${jour}.`);
     } else if (e.raison === 'repos') {
       messages.push("Pas de journée de repos complète cette semaine : les jours choisis l'imposent. Écoute ta fatigue.");
     }

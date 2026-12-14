@@ -4,11 +4,11 @@ import { exercice, exercices, exercicesRetenus } from './banque';
 
 // Chiffres du bilan de docs/Banque d'exercices.md.
 describe("banque d'exercices", () => {
-  it('compte 84 retenus (76 validés, 8 à essayer) et 15 exclus', () => {
-    expect(exercicesRetenus).toHaveLength(84);
-    expect(exercices.filter((e) => e.statut === 'valide')).toHaveLength(76);
+  it('compte 82 retenus (74 validés, 8 à essayer) et 17 exclus (F9 et F20 exclus le 14 décembre 2026)', () => {
+    expect(exercicesRetenus).toHaveLength(82);
+    expect(exercices.filter((e) => e.statut === 'valide')).toHaveLength(74);
     expect(exercices.filter((e) => e.statut === 'a-essayer')).toHaveLength(8);
-    expect(exercices.filter((e) => e.statut === 'exclu')).toHaveLength(15);
+    expect(exercices.filter((e) => e.statut === 'exclu')).toHaveLength(17);
   });
 
   it('a des numéros uniques', () => {
