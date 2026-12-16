@@ -2,7 +2,7 @@
 
 *Étape 2, validé avec Lily le 17 novembre 2026. Remplace la proposition du 16 novembre.*
 
-**Bilan :** 82 exercices retenus (74 validés, 8 à essayer) et 17 exclus (F9 et F20 exclus le 14 décembre 2026). Les numéros (F1, V5, M3…) sont ceux de la page illustrée « Banque d'exercices de Lily » et serviront dans l'app.
+**Bilan :** 81 exercices retenus (73 validés, 8 à essayer) et 18 exclus (F9 et F20 exclus le 14 décembre 2026, M12 le 15). Les numéros (F1, V5, M3…) sont ceux de la page illustrée « Banque d'exercices de Lily » et serviront dans l'app.
 
 **Statuts**
 - **Validé** : Lily est à l'aise, l'app peut le programmer librement.
@@ -117,7 +117,7 @@ Volume de course augmenté lentement à cause des tibias, de préférence sur ta
 | E11 | **Sprints répétés** (Répétition d'efforts). Sprints de 20 à 30 m avec seulement 20 s de récupération. | Validé | 2 séries de 6, 3 min entre les séries | Piste | 2 séries de 4 | 3 séries, ou en navette dès janvier | décembre |
 | E12 | **Simulation de points** (Répétition d'efforts). Pendant 1 min, alterner 5 s de sprint et 10 s de jogging, puis 1 min 30 de repos, comme entre deux points. | Validé | 6 à 8 « points » | Piste | 4 points | 10 points, ou repos de 1 min | décembre |
 
-## Prévention et mobilité (M) · 19 retenus
+## Prévention et mobilité (M) · 18 retenus
 
 Ce n'est jamais une séance à part : environ 10 min intégrées à l'échauffement ou à la fin, ou faites à la maison.
 
@@ -133,7 +133,6 @@ Ce n'est jamais une séance à part : environ 10 min intégrées à l'échauffem
 | M8 | **Marche sur les talons, puis sur les pointes** (Tibias). Marcher 20 m sur les talons, pointes relevées, puis 20 m sur les pointes. | Validé | 2 × 20 m chacun | Aucun | 10 m | Pas plus lents | maintenant |
 | M10 | **Pont ischios, talons sur banc** (Ischios et hanches). Sur le dos, talons sur un banc, genoux un peu fléchis. Monter le bassin, redescendre lentement. | Validé | 3 × 8 à 10 | Banc | Tenir en haut 20 s | Sur une jambe | maintenant |
 | M11 | **Planche Copenhagen** (Ischios et hanches). En planche latérale, la jambe du haut posée sur un banc. Soulever le bassin et tenir. | Validé | 2 à 3 × 15 à 20 s par côté | Banc | Genou sur le banc | Jambe tendue, monter et descendre | maintenant |
-| M12 | **Marche latérale avec élastique** (Ischios et hanches). Élastique au-dessus des genoux, en demi-squat. Petits pas de côté, genoux ouverts. | Validé | 2 × 10 pas par côté | Mini-élastique | Élastique léger | Élastique aux chevilles | maintenant |
 | M13 | **Pont fessier sur une jambe** (Ischios et hanches). Sur le dos, un pied au sol, l'autre jambe levée. Monter le bassin, serrer 1 s. | Validé | 2 à 3 × 10 par côté | Tapis | À deux jambes | Pied sur un banc | maintenant |
 | M14 | **Fente du coureur avec rotation** (Mobilité). En grande fente, une main au sol. Ouvrir l'autre bras vers le plafond du côté du genou avant. | Validé | 5 par côté | Aucun | Genou arrière au sol | Coude vers le sol avant la rotation | maintenant |
 | M15 | **Hanches 90/90** (Mobilité). Assise au sol, une jambe pliée à 90° devant, l'autre à 90° de côté. Dos droit, se pencher vers la jambe avant. | Validé | 5 par côté, ou 30 s | Tapis | Mains au sol derrière | Passer d'un côté à l'autre sans les mains | maintenant |
@@ -143,15 +142,17 @@ Ce n'est jamais une séance à part : environ 10 min intégrées à l'échauffem
 | M19 | **Chenille** (Mobilité). Mains au sol, avancer en marchant sur les mains jusqu'à la planche, puis ramener les pieds vers les mains. | Validé | 5 répétitions | Aucun | Genoux fléchis | Ajouter une pompe | maintenant |
 | M20 | **Rotation externe d'épaule** (Mobilité). Coude collé au corps, plié à 90°. Tirer l'élastique vers l'extérieur, revenir lentement. | **À essayer.** Sinon : F18 Tirage au visage. | 2 × 12 à 15 par côté | Élastique ou poulie | Élastique léger | Coude à la hauteur de l'épaule | maintenant |
 
-Exclus : M9 Nordic.
+Exclus : M9 Nordic, M12 Marche latérale avec élastique.
 
-## Échauffement type (15 min)
+*M12 exclu le 15 décembre 2026 (demande de Lily). Il ne servait que dans l'échauffement ; rien ne le remplace.*
+
+## Échauffement type (environ 15 min)
 
 Tous les exercices de l'échauffement sont validés.
 
 - 5 min : Jogging léger ou vélo
 - 5 min : Mobilité : fente du coureur, balancements de jambe, chenille, genou au mur (M14, M18, M19, M5)
-- 3 min : Activation : marche latérale avec élastique, sauts sur les pointes (M12, P1)
+- 1 à 2 min : Activation : sauts sur les pointes (P1)
 - 2 min : 3 accélérations progressives (V8)
 
 ## Conséquences des exclusions, à régler à l'étape 3

@@ -507,7 +507,6 @@ function echauffement(ctx: Ctx, avecCourse: boolean, avecSauts: boolean): Item[]
     e('M18', { format: '10 par direction, par jambe', minutes: 1.25 }),
     e('M19', { format: '5 répétitions', minutes: 1.25 }),
     e('M5', { format: '2 × 10 par côté', minutes: 1.25 }),
-    e('M12', { format: '2 × 10 pas par côté', minutes: 1.5 }),
   ];
   if (avecSauts) items.push(e('P1', { format: 'Quelques sauts légers', minutes: 1.5 }));
   if (avecCourse) items.push(e('V8', { format: '3 accélérations progressives', minutes: 2 }));

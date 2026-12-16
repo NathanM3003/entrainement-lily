@@ -1134,21 +1134,6 @@
       "video": "https://www.youtube.com/results?search_query=copenhagen+plank"
     },
     {
-      "id": "M12",
-      "type": "prevention",
-      "nom": "Marche latérale avec élastique",
-      "categorie": "Ischios et hanches",
-      "description": "Élastique au-dessus des genoux, en demi-squat. Petits pas de côté, genoux ouverts.",
-      "statut": "valide",
-      "dosage": "2 × 10 pas par côté",
-      "materiel": "Mini-élastique",
-      "plusFacile": "Élastique léger",
-      "plusDifficile": "Élastique aux chevilles",
-      "des": "maintenant",
-      "pourLeFrisbee": "Fessiers de côté : genoux et chevilles bien alignés.",
-      "video": "https://www.youtube.com/results?search_query=lateral+band+walk"
-    },
-    {
       "id": "M13",
       "type": "prevention",
       "nom": "Pont fessier sur une jambe",
@@ -1493,6 +1478,19 @@
       "plusDifficile": "Descente complète sans les mains",
       "pourLeFrisbee": "La meilleure prévention pour les ischios.",
       "video": "https://www.youtube.com/results?search_query=nordic+hamstring+curl"
+    },
+    {
+      "id": "M12",
+      "type": "prevention",
+      "nom": "Marche latérale avec élastique",
+      "statut": "exclu",
+      "description": "Élastique au-dessus des genoux, en demi-squat. Petits pas de côté, genoux ouverts.",
+      "dosage": "2 × 10 pas par côté",
+      "materiel": "Mini-élastique",
+      "plusFacile": "Élastique léger",
+      "plusDifficile": "Élastique aux chevilles",
+      "pourLeFrisbee": "Fessiers de côté : genoux et chevilles bien alignés.",
+      "video": "https://www.youtube.com/results?search_query=lateral+band+walk"
     }
   ]
 }

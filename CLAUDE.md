@@ -23,7 +23,7 @@ Les étapes 1 à 3 ont été faites et validées dans un projet claude.ai. **Ce 
   - séance (fiches illustrées, saisie préremplie, « Pas fait », ressenti et note par exercice, version express d'environ 40 min, lieu affiché, repères d'effort et de test) ;
   - progression automatique, tests, Progrès (records, badges, graphiques), bilan de préparation ;
   - réglages (programmes, sauvegarde, poids disponibles, commentaires à copier pour Claude).
-- **Toutes les décisions** prises pendant le développement sont dans `docs/Règles du programme.md`, section 7 : les « précisions » de chaque étape, les « Réponses de Lily » du 18 novembre 2026, la « Nouvelle version de l'app », les « Séances piste et gym », les « Ajouts du 18 novembre 2026 » et les ajouts suivants (22 novembre, 8 et 14 décembre 2026 : E10 en réserve, F9 et F20 exclus, « trop facile » fait monter la charge).
+- **Toutes les décisions** prises pendant le développement sont dans `docs/Règles du programme.md`, section 7 : les « précisions » de chaque étape, les « Réponses de Lily » du 18 novembre 2026, la « Nouvelle version de l'app », les « Séances piste et gym », les « Ajouts du 18 novembre 2026 » et les ajouts suivants (22 novembre, 8 et 14 décembre 2026 : E10 en réserve, F9 et F20 exclus, puis M12 le 15 décembre, « trop facile » fait monter la charge).
 - **Le gym n'a pas de piste** : A se fait sur la piste (sprints, intermittents, agilité, P14), B, C et D au gym. Chaque séance planifiée a un `lieu` (`gym` ou `piste`) ; Lily peut imposer un lieu par jour (`ChoixSemaine.lieux`). Les choix marqués « à faire valider » attendent l'avis de Lily.
 - **Anonymat** : l'app et les documents utilisent le prénom fictif **Lily**. Ne jamais remettre le vrai prénom dans les fichiers du dépôt, ni dans les messages de commit (l'historique a été nettoyé). Le dossier local garde son ancien nom : c'est normal, il n'est pas publié. Pour que l'app appelle la sportive par son vrai prénom, elle le saisit sur son téléphone (bienvenue ou Réglages, `preferences.prenom`) : il n'est jamais écrit dans le code.
 - **Façon de travailler avec Nathan** :
@@ -52,7 +52,7 @@ Ces documents ont été validés avec Lily. Ce sont eux qui font foi. **Lis-les 
 |---|---|
 | `docs/Profil Lily.md` | Profil, calendrier 2026-2027, disponibilités, matériel, blessures, allures, tests de référence |
 | `docs/Types d'entraînement.md` | Les 6 types d'entraînement et leur rôle |
-| `docs/Banque d'exercices.md` | Les 82 exercices retenus, avec leurs numéros (F1, V5, M3…), dosage, matériel, versions plus facile et plus difficile, statut et date « Dès », plus les 17 exclus |
+| `docs/Banque d'exercices.md` | Les 81 exercices retenus, avec leurs numéros (F1, V5, M3…), dosage, matériel, versions plus facile et plus difficile, statut et date « Dès », plus les 18 exclus |
 | `docs/Règles du programme.md` | **Toute la logique de l'app :** phases, séances types, placement, matchs, progression, semaines légères, retests, exercices « à essayer » |
 
 Une page illustrée de la banque d'exercices existe aussi (artifact claude.ai « Banque d'exercices de Lily »). Si le fichier `docs/banque-illustree.html` est présent, réutilise ses illustrations pour les exercices.
