@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { semaineDuJour } from '../stockage/saison';
 import { useDonnees } from './donnees';
 import { EcranAccueil } from './EcranAccueil';
+import { EcranAutreSeance } from './EcranAutreSeance';
 import { EcranBienvenue } from './EcranBienvenue';
 import { EcranBilan } from './EcranBilan';
 import { EcranExercices } from './EcranExercices';
@@ -48,6 +49,10 @@ export function App() {
   }
   if (ecran === 'seance' && param) {
     contenu = <EcranSeance key={param} date={param} />;
+    onglet = 'semaine';
+  }
+  else if (ecran === 'autre') {
+    contenu = <EcranAutreSeance key={param} param={param ?? ''} />;
     onglet = 'semaine';
   }
   else if (ecran === 'progres' || ecran === 'bilan') {

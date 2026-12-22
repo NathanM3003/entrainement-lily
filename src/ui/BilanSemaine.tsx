@@ -21,6 +21,11 @@ export function BilanSemaine({ calc, titre = 'Bilan de la semaine' }: { calc: Se
           séance{b.prevues > 1 ? 's' : ''} faite{b.faites > 1 ? 's' : ''}
           {b.minutes ? `, environ ${Math.round(b.minutes)} min` : ''}
         </li>
+        {b.enPlus > 0 && (
+          <li>
+            + {b.enPlus} autre{b.enPlus > 1 ? 's' : ''} séance{b.enPlus > 1 ? 's' : ''} hors programme
+          </li>
+        )}
         {b.effortMoyen !== undefined && <li>Effort moyen : {b.effortMoyen.toLocaleString('fr-CA')} sur 10</li>}
         {b.records.length > 0 && <li>★ Record{b.records.length > 1 ? 's' : ''} : {b.records.join(', ')}</li>}
         {b.badges.length > 0 && <li>★ Badge{b.badges.length > 1 ? 's' : ''} : {b.badges.join(', ')}</li>}

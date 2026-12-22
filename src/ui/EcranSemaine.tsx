@@ -8,16 +8,18 @@ import type { ChoixSemaine, LieuSeance } from '../moteur/semaine';
 import { LIBELLES_PHASES, type Semaine } from '../moteur/types';
 import { douleursDemandees, LIBELLES_DOULEURS } from '../stockage/saisie';
 import { calculerSuivi } from '../stockage/suivi';
-import type { SeanceAffichee, SemaineCalculee } from '../stockage/saison';
+import { compteCommeFaite, type SeanceAffichee, type SemaineCalculee } from '../stockage/saison';
 import type { Douleurs } from '../stockage/types';
 import { Echelle, jourCourt, jourEtDate, majuscule } from './communs';
 import { useDonnees } from './donnees';
+import { CarteLibre } from './EcranAutreSeance';
 
 const ETATS: Record<SeanceAffichee['etat'], string> = {
   'a-faire': 'À faire',
   'en-cours': 'Commencée',
   faite: 'Faite',
   manquee: 'Pas faite',
+  remplacee: 'Remplacée par une autre séance ✓',
 };
 
 const NOMS_TESTS = { journee1: 'Tests de la journée 1', sprint: 'Test de sprint', mini: 'Mini-retest', cooper: 'Test demi-Cooper' };
@@ -100,6 +102,14 @@ export function EcranSemaine({ numero }: { numero: number }) {
       ) : (
         <PlanDeLaSemaine calc={calc} aujourdhui={aujourdhui} onModifier={() => setModification(true)} />
       )}
+      {afficherChoix && calc.libres.map((l) => <CarteLibre key={l.id} libre={l} />)}
+      {semaine.debut <= aujourdhui && (
+        <div className="actions">
+          <a className="bouton" href={`#/autre/${aujourdhui <= semaine.fin ? aujourdhui : semaine.fin}`}>
+            + J'ai fait une autre séance
+          </a>
+        </div>
+      )}
     </main>
   );
 }
@@ -119,7 +129,9 @@ function ChoixDeLaSemaine({
 }) {
   const jours = joursEntre(calc.semaine.debut, calc.semaine.fin);
   const enCours = calc.semaine.debut <= aujourdhui && aujourdhui <= calc.semaine.fin;
-  const faites = calc.seances.filter((s) => s.resultat).map((s) => s.seance.date);
+  // Une séance remplacée par une autre séance compte le jour où l'autre a été faite.
+  const faites = calc.seances.filter((s) => s.resultat || s.libre).map((s) => s.libre?.date ?? s.seance.date);
+  const libresPlacees = calc.libres.filter((l) => l.remplace).map((l) => l.id);
   // Par défaut : le choix déjà fait, sinon les mêmes jours de la semaine que la semaine d'avant, sinon tous les jours.
   const { cal } = useDonnees();
   const indispos = new Set(cal.config.indisponibles ?? []);
@@ -175,6 +187,7 @@ function ChoixDeLaSemaine({
       matchsAnnules: reguliers.filter((d) => !matchs.includes(d)),
       // Semaine en cours : rien n'est placé avant aujourd'hui, et les séances faites restent.
       ...(enCours ? { depuis: aujourdhui } : {}),
+      ...(enCours && libresPlacees.length ? { libresPlacees } : {}),
       ...(calc.choix?.express?.length ? { express: calc.choix.express } : {}),
       ...(Object.keys(lieux).some((j) => dispo.includes(j)) ? { lieux: Object.fromEntries(Object.entries(lieux).filter(([j]) => dispo.includes(j))) } : {}),
     });
@@ -277,6 +290,9 @@ function PlanDeLaSemaine({ calc, aujourdhui, onModifier }: { calc: SemaineCalcul
         {jours.map((j) => {
           const seance = calc.seances.find((s) => s.seance.date === j);
           const match = matchs.filter((m) => m.date === j);
+          const libres = calc.libres.filter((l) => l.date === j);
+          // Remplacée par une autre séance du même jour : la carte de l'autre séance suffit.
+          const montrer = seance && !(seance.libre && seance.libre.date === j);
           const recup = calc.semaine.joursRecuperation.includes(j);
           return (
             <li key={j} className={j === aujourdhui ? 'jour aujourdhui' : 'jour'}>
@@ -312,7 +328,10 @@ function PlanDeLaSemaine({ calc, aujourdhui, onModifier }: { calc: SemaineCalcul
                   )}
                 </div>
               ))}
-              {seance ? (
+              {libres.map((l) => (
+                <CarteLibre key={l.id} libre={l} />
+              ))}
+              {montrer ? (
                 <a className={`seance etat-${seance.etat}`} href={`#/seance/${j}`}>
                   <span className="seance-type" aria-hidden="true">
                     {iconeSeance(seance.seance)}
@@ -327,7 +346,7 @@ function PlanDeLaSemaine({ calc, aujourdhui, onModifier }: { calc: SemaineCalcul
                   <span aria-hidden="true">›</span>
                 </a>
               ) : (
-                match.length === 0 && <p className="repos">{recup ? 'Récupération : repos ou mobilité' : 'Repos'}</p>
+                match.length === 0 && libres.length === 0 && <p className="repos">{recup ? 'Récupération : repos ou mobilité' : 'Repos'}</p>
               )}
               {!seance && j <= aujourdhui && j >= calc.semaine.debut && (
                 <label className="case">
@@ -340,7 +359,7 @@ function PlanDeLaSemaine({ calc, aujourdhui, onModifier }: { calc: SemaineCalcul
         })}
       </ol>
       <p className="aide">Les jours de repos, une routine facultative de 10 min à la maison : M1, M7 et M3 (sans course).</p>
-      {calc.seances.length > 0 && (calc.semaine.fin <= aujourdhui || calc.seances.every((s) => s.etat === 'faite')) && <BilanSemaine calc={calc} />}
+      {calc.seances.length > 0 && (calc.semaine.fin <= aujourdhui || calc.seances.every((s) => compteCommeFaite(s.etat))) && <BilanSemaine calc={calc} />}
       {calc.semaine.fin >= aujourdhui && (
         <div className="actions">
           <button type="button" onClick={onModifier}>

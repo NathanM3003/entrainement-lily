@@ -37,6 +37,7 @@ function programmeDe(d: Partial<Donnees>, preferences: Preferences, statuts: Don
     notesMatchs: d.notesMatchs ?? {},
     routinesMaison: Array.isArray(d.routinesMaison) ? d.routinesMaison : [],
     resultats: d.resultats ?? {},
+    seancesLibres: Array.isArray(d.seancesLibres) ? d.seancesLibres : [],
   };
 }
 
@@ -82,7 +83,7 @@ export function lireSauvegarde(texte: string): Sauvegarde {
 
 /** Rappel hebdomadaire : rien d'exporté depuis 7 jours alors qu'il y a des résultats. */
 export function rappelSauvegarde(donnees: Donnees, aujourdhui: DateISO): boolean {
-  if (Object.keys(donnees.resultats).length === 0) return false;
+  if (Object.keys(donnees.resultats).length === 0 && donnees.seancesLibres.length === 0) return false;
   const derniere = donnees.preferences.derniereSauvegarde;
   return !derniere || ecartJours(derniere, aujourdhui) >= 7;
 }

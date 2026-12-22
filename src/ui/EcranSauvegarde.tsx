@@ -222,9 +222,9 @@ function CommentairesPourClaude() {
   const nb = (texte.split('## Santé')[1] ? texte.replace(/## Santé[\s\S]*?\n\n/, '') : texte).match(/^- /gm)?.length ?? 0;
   return (
     <section className="carte">
-      <h2>Tes commentaires sur les exercices</h2>
+      <h2>Tes commentaires et tes autres séances</h2>
       <p className="aide">
-        {nb ? `${nb} commentaire${nb > 1 ? 's' : ''} ou ressenti${nb > 1 ? 's' : ''} noté${nb > 1 ? 's' : ''}.` : 'Aucun commentaire pour le moment.'} Copie-les pour les
+        {nb ? `${nb} note${nb > 1 ? 's' : ''} : commentaires, ressentis et autres séances.` : 'Aucun commentaire pour le moment.'} Copie-les pour les
         donner à Claude : il pourra adapter le programme.
       </p>
       <div className="actions">

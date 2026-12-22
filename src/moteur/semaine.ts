@@ -30,6 +30,11 @@ export interface ChoixSemaine {
    */
   depuis?: DateISO;
   /**
+   * Autres séances (hors programme) déjà notées quand la semaine a été changée en cours de route : la séance que
+   * chacune remplace compte alors le jour où elle a vraiment été faite, et son ancien jour est libéré.
+   */
+  libresPlacees?: string[];
+  /**
    * Lieu possible chaque jour (demande de Lily, 18 novembre 2026) : « gym » ou « piste » seulement.
    * Un jour absent accepte les deux. Le gym n'a pas de piste : sprints et musculation ne se font jamais le même jour.
    */
@@ -162,7 +167,7 @@ function libelle(phase: Phase, mod: Modele, variante: SeancePlanifiee['variante'
     texte = {
       A: "Vitesse maximale + répétition d'efforts",
       B: 'Pliométrie + force et puissance du bas du corps',
-      C: 'Force du haut du corps et tronc + vélo',
+      C: 'Force du haut du corps et tronc',
     }[mod.type];
   } else {
     const groupe = phase === 'fondation' ? 'fondation' : phase === 'affutage' ? 'affutage' : 'phases23';
@@ -186,7 +191,7 @@ function chargeEtCourse(mod: Modele, variante: SeancePlanifiee['variante'], phas
       return { charge: 'elevee', course: false };
     case 'C':
       // C avec course (course facile sur tapis, ou sur la piste) : charge moyenne. Sans course : faible.
-      // Phase 3 au gym : haut du corps, tronc et vélo, sans course (ses efforts répétés sont passés sur la piste).
+      // Phase 3 au gym : haut du corps et tronc, sans course (ses efforts répétés sont passés sur la piste).
       if (variante === 'sans-course' || (phase === 'puissance-repetition' && lieu === 'gym')) return { charge: 'faible', course: false };
       return { charge: 'moyenne', course: true };
     case 'D':
@@ -564,7 +569,7 @@ export function nomCourt(phase: Phase, type: TypeSeance): string {
     case 'B':
       return 'sauts et force';
     case 'D':
-      return 'haut du corps et vélo';
+      return 'haut du corps et tronc';
     case 'C':
       return phase === 'puissance-repetition' ? 'haut du corps et tronc' : phase === 'affutage' ? 'simulation de points' : 'haut du corps et course';
   }

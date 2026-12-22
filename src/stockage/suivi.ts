@@ -7,7 +7,8 @@ import { LIBELLES_PHASES } from '../moteur/types';
 import type { DateISO } from '../moteur/dates';
 import { chargeRetenue, convertir, distanceCooper, estCourseFacile, estimation1RM, reserve, terminees } from '../moteur/progression';
 import type { Phase } from '../moteur/types';
-import type { SemaineCalculee } from './saison';
+import { minutesLibre } from './libres';
+import { compteCommeFaite, type SemaineCalculee } from './saison';
 import type { Donnees, ResultatSeance, Unite } from './types';
 
 export interface Point {
@@ -143,7 +144,7 @@ export function calculerSuivi(saison: SemaineCalculee[], donnees: Donnees, aujou
   const finsSerie: DateISO[] = [];
   for (const s of saison) {
     if (s.semaine.debut > aujourdhui) break;
-    const complete = !!s.choix && s.seances.length > 0 && s.seances.every((x) => x.etat === 'faite');
+    const complete = !!s.choix && s.seances.length > 0 && s.seances.every((x) => compteCommeFaite(x.etat));
     if (complete) {
       actuelle++;
       if (actuelle > meilleure) {
@@ -153,9 +154,10 @@ export function calculerSuivi(saison: SemaineCalculee[], donnees: Donnees, aujou
     } else if (s.semaine.fin < aujourdhui) actuelle = 0;
   }
 
-  // Jalons.
+  // Jalons : les autres séances (hors programme) comptent aussi.
+  const joursSeances = [...resultats.map((r) => r.date), ...donnees.seancesLibres.map((l) => l.date)].sort();
   for (const n of [1, 10, 25, 50]) {
-    badge(`seances-${n}`, n === 1 ? '1re séance' : `${n} séances`, n === 1 ? 'Ta première séance terminée.' : `${n} séances terminées.`, 'jalon', resultats[n - 1]?.date);
+    badge(`seances-${n}`, n === 1 ? '1re séance' : `${n} séances`, n === 1 ? 'Ta première séance terminée.' : `${n} séances terminées.`, 'jalon', joursSeances[n - 1]);
   }
   const phases = [...new Set(saison.map((s) => s.semaine.phase))];
   for (const phase of phases) {
@@ -275,13 +277,13 @@ export function calculerSuivi(saison: SemaineCalculee[], donnees: Donnees, aujou
       semaine: s.semaine.numero,
       minutes: [...faits(resultats.filter((r) => r.semaine === s.semaine.numero))]
         .filter(({ p }) => p.role === 'course')
-        .reduce((t, { p, x }) => t + (x?.minutes ?? p.minutes ?? 0), 0),
+        .reduce((t, { p, x }) => t + (x?.minutes ?? p.minutes ?? 0), s.libres.reduce((t, l) => t + (l.course?.minutes ?? 0), 0)),
     }));
   const douleur = (zone: 'tibias' | 'genou' | 'chevilles') => resultats.filter((r) => r.douleurs?.[zone] !== undefined).map((r) => ({ date: r.date, valeur: r.douleurs![zone]! }));
 
   return {
     serie: { actuelle, meilleure },
-    seancesFaites: resultats.length,
+    seancesFaites: joursSeances.length,
     badges,
     records,
     courbes: {
@@ -379,11 +381,11 @@ export function etatDuPlan(saison: SemaineCalculee[], donnees: Donnees, aujourdh
   const actuelle = saison.find((s) => aujourdhui >= s.semaine.debut && aujourdhui <= s.semaine.fin) ?? (aujourdhui < (saison[0]?.semaine.debut ?? '') ? saison[0] : saison.at(-1));
   const resultats = terminees(donnees, '9999-12-31');
   const passees = saison.flatMap((s) => s.seances).filter((x) => x.seance.date <= aujourdhui);
-  const faitesPassees = passees.filter((x) => x.etat === 'faite').length;
+  const faitesPassees = passees.filter((x) => compteCommeFaite(x.etat)).length;
   let prochainTest: EtatDuPlan['prochainTest'];
   for (const s of saison) {
     if (s.semaine.fin < aujourdhui) continue;
-    const seance = s.seances.find((x) => x.seance.test && x.seance.date >= aujourdhui && x.etat !== 'faite');
+    const seance = s.seances.find((x) => x.seance.test && x.seance.date >= aujourdhui && !compteCommeFaite(x.etat));
     if (seance) {
       prochainTest = { date: seance.seance.date, semaine: s.semaine.numero, nom: NOMS_TESTS[seance.seance.test!] };
       break;
@@ -408,11 +410,11 @@ export function etatDuPlan(saison: SemaineCalculee[], donnees: Donnees, aujourdh
     totalSemaines: saison.length,
     phase: actuelle ? LIBELLES_PHASES[actuelle.semaine.phase] : '',
     joursAvantEcheance: Math.max(0, Math.round((Date.parse(echeance) - Date.parse(aujourdhui < debut ? aujourdhui : aujourdhui)) / 86_400_000)),
-    seancesFaites: resultats.length,
+    seancesFaites: resultats.length + donnees.seancesLibres.length,
     seancesPassees: passees.length,
     regularite: passees.length ? Math.round((faitesPassees / passees.length) * 100) : undefined,
     prochainTest,
-    minutes: resultats.reduce((t, r) => t + r.seance.contenu.minutes, 0),
+    minutes: resultats.reduce((t, r) => t + r.seance.contenu.minutes, 0) + donnees.seancesLibres.reduce((t, l) => t + minutesLibre(l), 0),
     sauts,
     sprints,
     tonnage: Math.round(tonnage),
@@ -425,6 +427,8 @@ export interface BilanSemaine {
   numero: number;
   faites: number;
   prevues: number;
+  /** Autres séances faites en plus du programme (celles qui remplacent une séance prévue comptent dans « faites »). */
+  enPlus: number;
   minutes: number;
   effortMoyen?: number;
   records: string[];
@@ -441,7 +445,7 @@ const NOMS_ZONES = { tibias: 'tibias', genou: 'arrière du genou', chevilles: 'c
 export function bilanSemaine(s: SemaineCalculee, suivi: Suivi, donnees: Donnees): BilanSemaine {
   const resultats = s.seances.map((x) => x.resultat).filter((r): r is ResultatSeance => !!r?.terminee);
   const dansSemaine = (d?: DateISO) => !!d && d >= s.semaine.debut && d <= s.semaine.fin;
-  const efforts = resultats.map((r) => r.effort).filter((e): e is number => e !== undefined);
+  const efforts = [...resultats, ...s.libres].map((r) => r.effort).filter((e): e is number => e !== undefined);
   const douleurs: BilanSemaine['douleurs'] = [];
   for (const zone of Object.keys(NOMS_ZONES) as (keyof typeof NOMS_ZONES)[]) {
     const max = Math.max(0, ...resultats.map((r) => r.douleurs?.[zone] ?? 0));
@@ -450,12 +454,15 @@ export function bilanSemaine(s: SemaineCalculee, suivi: Suivi, donnees: Donnees)
   const records = [...new Set(suivi.badges.filter((b) => b.categorie === 'record' && dansSemaine(b.date)).map((b) => b.nom.replace(/^Record : /, '')))];
   const badges = suivi.badges.filter((b) => b.categorie !== 'record' && dansSemaine(b.date)).map((b) => b.nom);
   const prevues = s.seances.length;
-  const faites = resultats.length;
+  const faites = s.seances.filter((x) => compteCommeFaite(x.etat)).length;
+  const enPlus = s.libres.length - s.seances.filter((x) => x.etat === 'remplacee').length;
   const message =
     prevues === 0
       ? 'Pas de séance prévue cette semaine. On repart la semaine prochaine.'
       : faites === prevues
         ? `Semaine complète, bravo ! ${suivi.serie.actuelle > 1 ? `${suivi.serie.actuelle} semaines de suite.` : 'Ta série commence.'}`
+        : faites === 0 && enPlus > 0
+          ? `Pas de séance du programme, mais ${enPlus > 1 ? `${enPlus} autres séances` : 'une autre séance'} : ça compte aussi.`
         : faites === 0
           ? "Semaine sans séance : ça arrive. Pas de rattrapage, on reprend la semaine prochaine."
           : `${faites} séance${faites > 1 ? 's' : ''} sur ${prevues} : chaque séance compte, continue comme ça.`;
@@ -463,7 +470,8 @@ export function bilanSemaine(s: SemaineCalculee, suivi: Suivi, donnees: Donnees)
     numero: s.semaine.numero,
     faites,
     prevues,
-    minutes: resultats.reduce((t, r) => t + r.seance.contenu.minutes, 0),
+    enPlus,
+    minutes: resultats.reduce((t, r) => t + r.seance.contenu.minutes, 0) + s.libres.reduce((t, l) => t + minutesLibre(l), 0),
     effortMoyen: efforts.length ? Math.round((efforts.reduce((a, b) => a + b, 0) / efforts.length) * 10) / 10 : undefined,
     records,
     badges,

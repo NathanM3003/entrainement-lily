@@ -909,7 +909,7 @@ function forceVitesse(ctx: Ctx): Item[] {
 /**
  * Puissance et répétition (section 7, corrigée le 18 novembre 2026) : A sur la piste (vitesse maximale,
  * sauts de patineur, efforts répétés), B au gym (pliométrie, force et puissance des jambes), C au gym
- * (haut du corps, tronc et vélo).
+ * (haut du corps et tronc).
  */
 function puissanceRepetition(ctx: Ctx): Item[] {
   const { type, deuxSeances } = ctx.seance;

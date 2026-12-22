@@ -58,7 +58,7 @@ export function EcranProgres() {
   const course = useMemo(
     () => ({
       etiquettes: suivi.courbes.courseParSemaine.map((c) => `S${c.semaine}`),
-      series: [{ nom: 'Course facile', valeurs: suivi.courbes.courseParSemaine.map((c) => c.minutes || null) }],
+      series: [{ nom: 'Course', valeurs: suivi.courbes.courseParSemaine.map((c) => c.minutes || null) }],
     }),
     [suivi],
   );
@@ -164,7 +164,7 @@ export function EcranProgres() {
       <Graphique titre="Maximum estimé" etiquettes={force.etiquettes} series={force.series} unite={suivi.courbes.uniteForce} />
       <Graphique titre="Sprints (plus bas = plus rapide)" etiquettes={sprints.etiquettes} series={sprints.series} unite="s" />
       <Graphique titre="Saut en longueur" etiquettes={saut.etiquettes} series={saut.series} unite="cm" />
-      <Graphique titre="Course facile par semaine" type="bar" etiquettes={course.etiquettes} series={course.series} unite="min" min={0} />
+      <Graphique titre="Course par semaine" type="bar" etiquettes={course.etiquettes} series={course.series} unite="min" min={0} />
       <Graphique titre="Douleurs après les séances" etiquettes={douleurs.etiquettes} series={douleurs.series} unite="sur 10" min={0} max={10} />
       {suivi.courbes.cooper.length > 0 && (
         <p className="aide">

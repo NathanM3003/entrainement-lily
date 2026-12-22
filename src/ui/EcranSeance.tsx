@@ -22,10 +22,11 @@ import {
 import type { Decision, Donnees, RaisonPasFait, ResultatExercice, ResultatSeance, Unite } from '../stockage/types';
 import { ChampNombre, Echelle, Illustration, jourEtDate, majuscule, useIllustrations } from './communs';
 import { useDonnees } from './donnees';
+import { CarteLibre } from './EcranAutreSeance';
 
 
 export function EcranSeance({ date }: { date: string }) {
-  const { saison, donnees, cal, enregistrerResultat, supprimerResultat, choisirSemaine } = useDonnees();
+  const { saison, donnees, cal, aujourdhui, enregistrerResultat, supprimerResultat, choisirSemaine } = useDonnees();
   const illustrations = useIllustrations();
   const semaine = saison.find((s) => s.seances.some((x) => x.seance.date === date));
   const affichee = semaine?.seances.find((x) => x.seance.date === date);
@@ -114,8 +115,20 @@ export function EcranSeance({ date }: { date: string }) {
           </button>
         </div>
       )}
-      {(seance.contenu.messages.length > 0 || affichee.etat === 'manquee') && (
+      {!fini && affichee.etat !== 'remplacee' && seance.date <= aujourdhui && (
+        <p className="aide">
+          <a href={`#/autre/${date}`}>J'ai fait une autre séance à la place</a>
+        </p>
+      )}
+      {affichee.libre && (
+        <>
+          <p className="bandeau">Remplacée par une autre séance : elle compte comme faite. Tu n'as rien à remplir ici.</p>
+          <CarteLibre libre={affichee.libre} />
+        </>
+      )}
+      {(seance.contenu.messages.length > 0 || affichee.etat === 'manquee' || affichee.conseil) && (
         <ul className="messages">
+          {affichee.conseil && <li>{affichee.conseil}</li>}
           {affichee.etat === 'manquee' && <li>Cette séance est passée. Pas de rattrapage : tu peux quand même la noter si tu l'as faite.</li>}
           {seance.contenu.messages.map((m) => (
             <li key={m}>{m}</li>

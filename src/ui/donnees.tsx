@@ -8,7 +8,7 @@ import type { Calendrier, ProgrammeConfig } from '../moteur/types';
 import * as idb from '../stockage/idb';
 import { calculerSaison, dateLocale, type SemaineCalculee } from '../stockage/saison';
 import type { Sauvegarde } from '../stockage/sauvegarde';
-import { DONNEES_VIDES, type Donnees, type MetaProgramme, type Preferences, type ResultatSeance } from '../stockage/types';
+import { DONNEES_VIDES, type Donnees, type MetaProgramme, type Preferences, type ResultatSeance, type SeanceLibre } from '../stockage/types';
 
 interface ContexteDonnees {
   cal: Calendrier;
@@ -28,6 +28,9 @@ interface ContexteDonnees {
   modifierSaison: (saison: Donnees['saison']) => void;
   noterMatch: (date: DateISO, effort: number) => void;
   basculerRoutine: (date: DateISO) => void;
+  /** Ajoute une autre séance (hors programme), ou remplace celle qui a le même id. */
+  enregistrerLibre: (libre: SeanceLibre) => void;
+  supprimerLibre: (id: string) => void;
   changerStatut: (id: string, statut: Statut | null) => void;
   /** Crée un programme (les autres sont gardés) et le rend actif. */
   nouveauProgramme: (config: ProgrammeConfig) => Promise<void>;
@@ -166,6 +169,30 @@ export function FournisseurDonnees({ children }: { children: ReactNode }) {
     [ecrire],
   );
 
+  const enregistrerLibre = useCallback(
+    (libre: SeanceLibre) => {
+      setDonnees((d) => {
+        if (!d) return d;
+        const seancesLibres = [...d.seancesLibres.filter((l) => l.id !== libre.id), libre].sort((a, b) => (a.date < b.date ? -1 : 1));
+        ecrire(idb.enregistrerLibres(seancesLibres));
+        return { ...d, seancesLibres };
+      });
+    },
+    [ecrire],
+  );
+
+  const supprimerLibre = useCallback(
+    (id: string) => {
+      setDonnees((d) => {
+        if (!d) return d;
+        const seancesLibres = d.seancesLibres.filter((l) => l.id !== id);
+        ecrire(idb.enregistrerLibres(seancesLibres));
+        return { ...d, seancesLibres };
+      });
+    },
+    [ecrire],
+  );
+
   const changerStatut = useCallback(
     (id: string, statut: Statut | null) => {
       setDonnees((d) => {
@@ -248,6 +275,8 @@ export function FournisseurDonnees({ children }: { children: ReactNode }) {
         modifierSaison,
         noterMatch,
         basculerRoutine,
+        enregistrerLibre,
+        supprimerLibre,
         changerStatut,
         nouveauProgramme,
         modifierProgramme,

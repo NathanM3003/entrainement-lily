@@ -260,7 +260,7 @@ describe('semaines particulières de 2026-2027', () => {
     const p = planifierSemaine(cal, 16, { nbSeances: 1, joursDisponibles: tousLesJours(16) });
     expect(p.seances).toMatchObject([{ type: 'D', charge: 'faible' }]);
     expect(p.messages).toEqual([
-      'Les jours choisis ne permettent pas la séance « vitesse ou force » en respectant les règles (matchs, repos, tibias). La séance « haut du corps et vélo » la remplace (moins de charge pour les jambes).',
+      'Les jours choisis ne permettent pas la séance « vitesse ou force » en respectant les règles (matchs, repos, tibias). La séance « haut du corps et tronc » la remplace (moins de charge pour les jambes).',
     ]);
   });
 
@@ -271,7 +271,7 @@ describe('semaines particulières de 2026-2027', () => {
     expect(p.seances.map((s) => s.type).sort()).toEqual(['C', 'D']);
     expect(p.seances.some((s) => s.charge === 'elevee')).toBe(false);
     expect(p.messages).toContain(
-      'Les jours choisis ne permettent pas les séances « vitesse » et « sauts et force » en respectant les règles (matchs, repos, tibias). Les séances « haut du corps et course » et « haut du corps et vélo » les remplacent (moins de charge pour les jambes).',
+      'Les jours choisis ne permettent pas les séances « vitesse » et « sauts et force » en respectant les règles (matchs, repos, tibias). Les séances « haut du corps et course » et « haut du corps et tronc » les remplacent (moins de charge pour les jambes).',
     );
   });
 

@@ -1,7 +1,9 @@
 // Commentaires et ressentis de Lily sur les exercices, en texte à donner à Claude pour adapter le programme.
 
 import { texteDosage } from '../moteur/contenu';
+import { dateCourte } from '../moteur/dates';
 import { terminees } from '../moteur/progression';
+import { detailLibre } from './libres';
 import type { Donnees } from './types';
 
 const RESSENTIS = { 'trop-dur': 'trop dur', 'trop-facile': 'trop facile', aime: "j'aime", 'aime-pas': "je n'aime pas" } as const;
@@ -44,6 +46,17 @@ export function texteCommentaires(programme: string, donnees: Donnees): string {
       .map(([z, v]) => `${z} ${v}/10`)
       .join(', ');
     lignes.push(`## ${r.date}, semaine ${r.semaine} : ${r.seance.libelle} (effort ${r.effort ?? '?'}/10${r.duree ? `, ${r.duree} min au lieu d'environ ${r.seance.contenu.minutes}` : ''}${douleurs ? `, douleurs : ${douleurs}` : ''})`, ...notes, '');
+  }
+  if (donnees.seancesLibres.length) {
+    lignes.push('## Autres séances (hors programme)');
+    for (const l of donnees.seancesLibres) {
+      const suite = [
+        l.effort !== undefined ? `effort ${l.effort}/10` : '',
+        l.remplace ? `à la place de « ${l.remplace.libelle} » (${dateCourte(l.remplace.date)})` : 'en plus du programme',
+        l.note ? `« ${l.note.trim()} »` : '',
+      ].filter(Boolean);
+      lignes.push(`- ${l.date} : ${detailLibre(l)} ; ${suite.join(' ; ')}`);
+    }
   }
   return lignes.join('\n').trim();
 }

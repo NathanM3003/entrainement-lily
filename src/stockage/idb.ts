@@ -2,13 +2,14 @@
 // Une seule table clé-valeur.
 // - Réglages communs : « preferences », « statuts », « programmes » (la liste), « actif » (le programme suivi).
 // - Chaque programme : « p:<id>:programme », « p:<id>:choix:<semaine> », « p:<id>:resultat:<date> »,
-//   « p:<id>:legeres », « p:<id>:saison », « p:<id>:notesMatchs », « p:<id>:routines ».
+//   « p:<id>:legeres », « p:<id>:saison », « p:<id>:notesMatchs », « p:<id>:routines »,
+//   « p:<id>:libres » (autres séances, hors programme).
 // Les données d'avant les programmes multiples (clés sans « p:<id>: ») deviennent le premier programme.
 
 import { SAISON_2026_2027 } from '../donnees/saison-2026-2027';
 import type { ChoixSemaine } from '../moteur/semaine';
 import type { ProgrammeConfig } from '../moteur/types';
-import { DONNEES_VIDES, type Donnees, type MetaProgramme, type Preferences, type ResultatSeance } from './types';
+import { DONNEES_VIDES, type Donnees, type MetaProgramme, type Preferences, type ResultatSeance, type SeanceLibre } from './types';
 
 const NOM_BASE = 'entrainement-lily';
 const TABLE = 'donnees';
@@ -49,7 +50,7 @@ function transaction(): Promise<{ t: IDBObjectStore; fin: Promise<void> }> {
   });
 }
 
-const CLES_PROGRAMME = ['programme', 'legeres', 'saison', 'notesMatchs', 'routines'];
+const CLES_PROGRAMME = ['programme', 'legeres', 'saison', 'notesMatchs', 'routines', 'libres'];
 const estCleProgramme = (cle: string) => cle.startsWith('choix:') || cle.startsWith('resultat:') || CLES_PROGRAMME.includes(cle);
 
 /** Range une clé de programme (sans préfixe) dans les données. */
@@ -60,6 +61,7 @@ function lireCle(donnees: Donnees, cle: string, valeur: unknown) {
   else if (cle === 'saison') donnees.saison = valeur as Donnees['saison'];
   else if (cle === 'notesMatchs') donnees.notesMatchs = valeur as Donnees['notesMatchs'];
   else if (cle === 'routines') donnees.routinesMaison = valeur as string[];
+  else if (cle === 'libres') donnees.seancesLibres = valeur as SeanceLibre[];
   else if (cle === 'programme') donnees.programme = valeur as ProgrammeConfig;
 }
 
@@ -73,6 +75,7 @@ function clesDe(d: Donnees): [string, unknown][] {
     ['saison', d.saison],
     ['notesMatchs', d.notesMatchs],
     ['routines', d.routinesMaison],
+    ['libres', d.seancesLibres],
   ];
 }
 
@@ -188,6 +191,10 @@ export async function enregistrerNotesMatchs(notes: Donnees['notesMatchs']): Pro
 
 export async function enregistrerRoutines(jours: string[]): Promise<void> {
   await attendre((await table('readwrite')).put(jours, `${prefixe}routines`));
+}
+
+export async function enregistrerLibres(libres: SeanceLibre[]): Promise<void> {
+  await attendre((await table('readwrite')).put(libres, `${prefixe}libres`));
 }
 
 export async function enregistrerLegeres(semaines: number[]): Promise<void> {

@@ -185,14 +185,22 @@ export function joursDeMatch(cal: Calendrier, donnees: Donnees): DateISO[] {
 }
 
 /**
+ * Jours actifs en dehors des séances du programme : matchs et tournois (décision du 14 décembre 2026)
+ * et autres séances notées par Lily (décision du 22 décembre 2026).
+ */
+export function autresJoursActifs(cal: Calendrier, donnees: Donnees): DateISO[] {
+  return [...new Set([...joursDeMatch(cal, donnees), ...donnees.seancesLibres.map((l) => l.date)])].sort();
+}
+
+/**
  * Dernier jour actif avant cette date, pour la règle « retour après 10 jours sans entraînement » :
- * une séance terminée, ou un match ou un tournoi (décision du 14 décembre 2026).
+ * une séance terminée, un match, un tournoi ou une autre séance.
  */
 export function derniereActivite(cal: Calendrier, donnees: Donnees, avant: DateISO): DateISO | undefined {
   const seance = dernierEntrainement(donnees, avant);
-  const match = joursDeMatch(cal, donnees).filter((d) => d < avant).at(-1);
-  if (!seance) return match;
-  return match && match > seance ? match : seance;
+  const autre = autresJoursActifs(cal, donnees).filter((d) => d < avant).at(-1);
+  if (!seance) return autre;
+  return autre && autre > seance ? autre : seance;
 }
 
 /**
@@ -261,7 +269,7 @@ export function chargePrevue(cal: Calendrier, donnees: Donnees, date: DateISO, p
   if (!resultat) return undefined;
 
   // Retour après 10 jours ou plus sans entraînement : −15 % (section 5, décision du 18 novembre 2026).
-  // Les matchs et tournois comptent comme de l'entraînement (décision du 14 décembre 2026).
+  // Les matchs, les tournois et les autres séances comptent comme de l'entraînement (décisions des 14 et 22 décembre 2026).
   // Arrondi au poids disponible le plus proche : avec de grands écarts entre les poids, −15 % ne devient pas −50 %.
   const dernierJour = derniereActivite(cal, donnees, date);
   if (dernierJour && ecartJours(dernierJour, date) >= 10) {
@@ -378,8 +386,8 @@ export function apresSemaine(
   etat: EtatProgression,
   semaine: Semaine,
   seances: { seance: SeanceDetaillee; resultat?: ResultatSeance }[],
-  /** Jours de match et de tournoi : ils comptent comme de l'entraînement pour la règle des 10 jours (décision du 14 décembre 2026). */
-  matchs: DateISO[] = [],
+  /** Matchs, tournois et autres séances : ils comptent comme de l'entraînement pour la règle des 10 jours. */
+  autresJours: DateISO[] = [],
 ): EtatProgression {
   const suivant = { ...etat };
   if (suivant.phaseSprints !== semaine.phase) {
@@ -392,8 +400,8 @@ export function apresSemaine(
   // Retour après 10 jours ou plus sans entraînement : la course recule d'une étape.
   const premier = faites[0];
   if (premier && etat.dernierJour) {
-    const match = matchs.filter((d) => d < premier.date).at(-1);
-    const actif = match && match > etat.dernierJour ? match : etat.dernierJour;
+    const autre = autresJours.filter((d) => d < premier.date).at(-1);
+    const actif = autre && autre > etat.dernierJour ? autre : etat.dernierJour;
     if (ecartJours(actif, premier.date) >= 10) suivant.etapeCourse = Math.max(1, suivant.etapeCourse - 1);
   }
 

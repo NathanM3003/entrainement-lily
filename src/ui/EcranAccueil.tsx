@@ -2,10 +2,13 @@ import { useMemo } from 'react';
 import { lieuxSeance } from '../moteur/contenu';
 import { iconeSeance } from '../moteur/semaine';
 import { ajouterJours, dateCourte, joursEntre } from '../moteur/dates';
+import { iconeLibre } from '../stockage/libres';
+import { compteCommeFaite } from '../stockage/saison';
 import { calculerSuivi, etatDuPlan } from '../stockage/suivi';
 import { BilanSemaine } from './BilanSemaine';
 import { jourCourt, jourEtDate, majuscule } from './communs';
 import { useDonnees } from './donnees';
+import { CarteLibre } from './EcranAutreSeance';
 
 const NOMBRE = (n: number) => n.toLocaleString('fr-CA', { maximumFractionDigits: 0 });
 
@@ -18,6 +21,7 @@ export function EcranAccueil() {
   const vus = new Set(donnees.preferences.badgesVus ?? []);
   const nouveaux = suivi.badges.filter((b) => b.date && !vus.has(b.id));
   const duJour = semaine?.seances.find((s) => s.seance.date === aujourdhui);
+  const libresDuJour = donnees.seancesLibres.filter((l) => l.date === aujourdhui);
   const prochaine = saison.flatMap((s) => s.seances).find((s) => s.seance.date > aujourdhui && s.etat === 'a-faire');
   const matchDuJour = semaine?.plan?.matchs.find((m) => m.date === aujourdhui);
   const avantDebut = aujourdhui < cal.config.debut;
@@ -52,7 +56,7 @@ export function EcranAccueil() {
               </a>
             </div>
           </>
-        ) : duJour ? (
+        ) : duJour && !(duJour.libre && libresDuJour.length) ? (
           <a className={`seance etat-${duJour.etat}`} href={`#/seance/${aujourdhui}`}>
             <span className="seance-type" aria-hidden="true">
               {iconeSeance(duJour.seance)}
@@ -60,12 +64,12 @@ export function EcranAccueil() {
             <span className="seance-texte">
               <strong>{duJour.seance.libelle}</strong>
               <span className="petit">
-                {lieuxSeance(duJour.seance.contenu, cal.config.disponibilites?.lieux, duJour.seance.lieu)} · environ {duJour.seance.contenu.minutes} min{duJour.etat === 'faite' ? ' · faite ✓' : duJour.etat === 'en-cours' ? ' · commencée' : ''}
+                {lieuxSeance(duJour.seance.contenu, cal.config.disponibilites?.lieux, duJour.seance.lieu)} · environ {duJour.seance.contenu.minutes} min{duJour.etat === 'faite' ? ' · faite ✓' : duJour.etat === 'en-cours' ? ' · commencée' : duJour.etat === 'remplacee' ? ' · remplacée ✓' : ''}
               </span>
             </span>
             <span aria-hidden="true">›</span>
           </a>
-        ) : (
+        ) : libresDuJour.length ? null : (
           <>
             <p>{matchDuJour ? `🥏 ${matchDuJour.nom} aujourd'hui. Pas de séance.` : "Repos aujourd'hui."}</p>
             {!matchDuJour && (
@@ -75,6 +79,14 @@ export function EcranAccueil() {
               </label>
             )}
           </>
+        )}
+        {libresDuJour.map((l) => (
+          <CarteLibre key={l.id} libre={l} />
+        ))}
+        {!avantDebut && (
+          <p className="aide">
+            <a href={`#/autre/${aujourdhui}`}>+ J'ai fait une autre séance</a>
+          </p>
         )}
         {prochaine && (
           <p className="aide">
@@ -88,10 +100,11 @@ export function EcranAccueil() {
           {joursEntre(semaine.semaine.debut, semaine.semaine.fin).map((j) => {
             const s = semaine.seances.find((x) => x.seance.date === j);
             const m = semaine.plan?.matchs.find((x) => x.date === j);
+            const l = semaine.libres.find((x) => x.date === j);
             return (
-              <span key={j} className={`jour-mini${j === aujourdhui ? ' aujourdhui' : ''}${s?.etat === 'faite' ? ' fait' : ''}`}>
+              <span key={j} className={`jour-mini${j === aujourdhui ? ' aujourdhui' : ''}${l || (s && compteCommeFaite(s.etat)) ? ' fait' : ''}`}>
                 <span className="petit">{jourCourt(j).split(' ')[0]}</span>
-                <strong>{s ? iconeSeance(s.seance) : m ? '🥏' : '·'}</strong>
+                <strong>{l && s?.etat !== 'faite' ? iconeLibre(l) : s ? iconeSeance(s.seance) : m ? '🥏' : '·'}</strong>
               </span>
             );
           })}
@@ -99,7 +112,7 @@ export function EcranAccueil() {
       )}
 
       {/* Bilan : le dimanche ou dès que la semaine est complète ; le lundi et le mardi, celui de la semaine d'avant. */}
-      {semaine?.choix && semaine.seances.length > 0 && (semaine.semaine.fin === aujourdhui || semaine.seances.every((s) => s.etat === 'faite')) ? (
+      {semaine?.choix && semaine.seances.length > 0 && (semaine.semaine.fin === aujourdhui || semaine.seances.every((s) => compteCommeFaite(s.etat))) ? (
         <BilanSemaine calc={semaine} />
       ) : (
         (() => {

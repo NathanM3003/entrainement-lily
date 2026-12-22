@@ -387,3 +387,9 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 }
 @keyframes allume { from { background: var(--ok); color: var(--surface); } }
 @media (prefers-reduced-motion: reduce) { .enregistre { animation: none; } }
+
+/* Autres séances (hors programme). */
+.etat-remplacee { opacity: 0.6; }
+.carte-libre { margin-bottom: 8px; }
+.travail-titre { margin: 12px 0 6px; }
+.case input[type='radio'] { flex: none; }

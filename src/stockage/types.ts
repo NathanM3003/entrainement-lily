@@ -2,7 +2,7 @@
 
 import type { SeanceDetaillee } from '../moteur/contenu';
 import type { DateISO } from '../moteur/dates';
-import type { ChoixSemaine } from '../moteur/semaine';
+import type { ChoixSemaine, SeancePlanifiee } from '../moteur/semaine';
 import type { Statut } from '../donnees/types';
 import type { MatchRegulier, Periode, ProgrammeConfig } from '../moteur/types';
 
@@ -78,6 +78,25 @@ export interface ResultatSeance {
   modifieLe: string;
 }
 
+/** Ce que Lily a travaillé pendant une séance de gym hors programme. */
+export type TravailGym = 'haut' | 'bas' | 'tronc' | 'explosif' | 'mobilite';
+
+/**
+ * Autre séance, faite hors du programme (par exemple celle d'un ami) : course, gym ou les deux
+ * (demande de Lily, 22 décembre 2026).
+ */
+export interface SeanceLibre {
+  id: string;
+  date: DateISO;
+  course?: { minutes: number; km?: number };
+  gym?: { minutes: number; travail: TravailGym[] };
+  effort?: number;
+  note?: string;
+  /** Séance prévue qu'elle remplace, dans la même semaine. Absente : la séance est en plus. */
+  remplace?: SeancePlanifiee;
+  modifieLe: string;
+}
+
 export interface Preferences {
   /** Unité de charge choisie pour chaque exercice. */
   unites: Record<string, Unite>;
@@ -114,6 +133,8 @@ export interface Donnees {
   /** Jours où Lily a fait sa routine de 10 min à la maison (M1, M7, M3). */
   routinesMaison: DateISO[];
   resultats: Record<DateISO, ResultatSeance>;
+  /** Autres séances, faites hors du programme. */
+  seancesLibres: SeanceLibre[];
   preferences: Preferences;
 }
 
@@ -125,5 +146,6 @@ export const DONNEES_VIDES: Donnees = {
   notesMatchs: {},
   routinesMaison: [],
   resultats: {},
+  seancesLibres: [],
   preferences: { unites: {}, allure: 'min/km' },
 };

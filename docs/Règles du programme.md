@@ -872,3 +872,14 @@ Tirés de la sauvegarde du 14 décembre 2026 et des commentaires de Lily.
 - **Retour après 10 jours sans séance :** les matchs et tournois comptent comme de l'entraînement. Le −15 % est arrondi au poids disponible le plus proche, pour qu'un écart de 10 lb entre les poids ne transforme pas −15 % en −50 %.
 - **Séance à venir avec seulement un commentaire ou une décision d'essai :** elle n'est plus figée et suit les changements de l'app. Une vraie saisie (série, « Pas fait », note d'effort…) la fige, comme avant.
 - **M12 exclu** *(ajouté le 15 décembre 2026, demande de Lily)* : la marche latérale avec élastique sort de l'échauffement, sans remplacement.
+
+### Ajouts du 22 décembre 2026 (autres séances, demande de Lily, choix de Nathan)
+
+Lily fait parfois une séance hors du programme, par exemple celle d'un ami. Elle peut maintenant la noter (« J'ai fait une autre séance »).
+
+- **Ce qu'elle entre :** le jour, puis course, gym ou les deux. Course : durée, et distance si elle la connaît. Gym : durée et ce qu'elle a travaillé (haut du corps, bas du corps, abdos et tronc, sauts et explosivité, mobilité ; plusieurs choix possibles). Note d'effort et commentaire facultatifs.
+- **À la place ou en plus :** c'est elle qui choisit. Si l'autre séance remplace une séance prévue la même semaine, celle-ci compte comme faite (série de semaines, régularité, bilan) et n'est pas redemandée. Un test prévu dans la séance remplacée n'est pas fait : il est reporté comme un test manqué.
+- **Règle des 10 jours :** une autre séance compte comme de l'entraînement, comme les matchs.
+- **Progression :** les charges, les étapes de course et les sprints n'avancent pas avec une autre séance, car on n'en connaît pas le détail.
+- **Prudence :** si Lily a couru ou travaillé les jambes (bas du corps, sauts) dans une autre séance la veille d'une séance de course ou de jambes, l'app affiche un conseil. Elle ne déplace rien toute seule.
+- **Semaine changée après :** la séance remplacée compte le jour où l'autre a vraiment été faite, avec sa vraie course et sa vraie charge pour les jambes, et son ancien jour est libéré.

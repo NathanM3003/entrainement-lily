@@ -8,7 +8,7 @@ import {
   allures,
   apresSemaine,
   conditionCooper,
-  joursDeMatch,
+  autresJoursActifs,
   intermittentsEnPlus,
   PROGRESSION_INITIALE,
   semainesLegeresAnticipees,
@@ -16,16 +16,24 @@ import {
   suiviDouleurs,
   type EtatProgression,
 } from '../moteur/progression';
-import { planifierSemaine, type ChoixSemaine, type PlanSemaine, type SeancesPrecedentes } from '../moteur/semaine';
+import { planifierSemaine, type ChoixSemaine, type PlanSemaine, type SeancePlanifiee, type SeancesPrecedentes } from '../moteur/semaine';
 import type { Calendrier, RetestPrevu, Semaine, TypeRetest } from '../moteur/types';
-import type { Donnees, ResultatSeance } from './types';
+import { conseilVeille, seanceVraimentFaite } from './libres';
+import type { Donnees, ResultatSeance, SeanceLibre } from './types';
 
-export type EtatSeance = 'a-faire' | 'en-cours' | 'faite' | 'manquee';
+/** « remplacee » : Lily a fait une autre séance (hors programme) à la place ; elle compte comme faite. */
+export type EtatSeance = 'a-faire' | 'en-cours' | 'faite' | 'manquee' | 'remplacee';
+
+export const compteCommeFaite = (e: EtatSeance) => e === 'faite' || e === 'remplacee';
 
 export interface SeanceAffichee {
   seance: SeanceDetaillee;
   resultat?: ResultatSeance;
   etat: EtatSeance;
+  /** L'autre séance faite à la place de celle-ci. */
+  libre?: SeanceLibre;
+  /** Conseil de prudence : course ou jambes la veille, dans une autre séance. */
+  conseil?: string;
 }
 
 export interface SemaineCalculee {
@@ -33,6 +41,8 @@ export interface SemaineCalculee {
   choix?: ChoixSemaine;
   plan?: PlanSemaine;
   seances: SeanceAffichee[];
+  /** Autres séances (hors programme) faites cette semaine. */
+  libres: SeanceLibre[];
   messages: string[];
   /** Une séance a déjà été saisie : les jours ne peuvent plus être changés. */
   commencee: boolean;
@@ -112,8 +122,8 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
   let progression: EtatProgression = { ...PROGRESSION_INITIALE, etapeCourse: calBase.config.niveau?.etapeCourse ?? PROGRESSION_INITIALE.etapeCourse };
   const douleurs = suiviDouleurs(donnees);
   let courseEnCardioApres = douleurs.courseEnCardioApres;
-  // Matchs et tournois : ils comptent comme de l'entraînement pour la règle des 10 jours (décision du 14 décembre 2026).
-  const matchs = joursDeMatch(cal, donnees);
+  // Matchs, tournois et autres séances : ils comptent comme de l'entraînement pour la règle des 10 jours.
+  const autresJours = autresJoursActifs(cal, donnees);
 
   return cal.semaines.map((semaine) => {
     const choix = donnees.choix[semaine.numero];
@@ -139,6 +149,7 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
     // elle suit les changements du plan et de l'app (décision du 14 décembre 2026).
     const nonFigee = (r: ResultatSeance) => !r.terminee && r.date >= aujourdhui && !saisieReelle(r);
     const resultats = tous.filter((r) => !nonFigee(r));
+    const libres = donnees.seancesLibres.filter((l) => l.date >= semaine.debut && l.date <= semaine.fin);
     const auDebut = progression;
     const aVenir = semaine.fin >= aujourdhui;
     if (!choix) {
@@ -146,7 +157,7 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
       tous.forEach((r) => compter(essaisFaits(r)));
       precedentes = tous.map((r) => r.seance);
       const seances = tous.map((r) => ({ seance: r.seance, resultat: r, etat: r.terminee ? ('faite' as const) : ('en-cours' as const) }));
-      progression = apresSemaine(progression, semaine, seances, matchs);
+      progression = apresSemaine(progression, semaine, seances, autresJours);
       if (semaine.fin < aujourdhui) {
         for (const r of semaine.retests) {
           if (r.type !== 'mini' && r.moment !== 'condition' && !resultats.some((x) => contientTest(x, r.type))) reportes.push(r);
@@ -155,6 +166,7 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
       return {
         semaine,
         seances,
+        libres,
         messages: aVenir ? douleurs.alertes : [],
         commencee: tous.length > 0,
         progression: auDebut,
@@ -164,11 +176,26 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
 
     // Retour après 10 jours ou plus sans entraînement : la course reprend une étape plus bas (section 5).
     const reference = semaine.debut > aujourdhui ? semaine.debut : aujourdhui;
-    const dernierMatch = matchs.filter((d) => d < reference).at(-1);
-    const actif = progression.dernierJour !== undefined && dernierMatch !== undefined && dernierMatch > progression.dernierJour ? dernierMatch : progression.dernierJour;
+    const dernierAutre = autresJours.filter((d) => d < reference).at(-1);
+    const actif = progression.dernierJour !== undefined && dernierAutre !== undefined && dernierAutre > progression.dernierJour ? dernierAutre : progression.dernierJour;
     const retour = aVenir && actif !== undefined && ecartJours(actif, reference) >= 10;
     // Semaine changée en cours de route : les séances déjà faites ou commencées restent à leur place.
-    const faites = choix.depuis ? resultats.map((r) => r.seance) : [];
+    // Séances remplacées par une autre séance (hors programme) : elles comptent comme faites. Si la semaine a été changée
+    // après, elles passent au jour où l'autre séance a eu lieu ; sinon elles gardent leur jour, et le plan ne bouge pas.
+    const remplacees = new Map<DateISO, SeanceLibre>();
+    const fixesLibres: SeancePlanifiee[] = [];
+    const abandonnees = new Set<DateISO>();
+    for (const l of libres) {
+      if (!l.remplace || donnees.resultats[l.remplace.date]?.terminee) continue;
+      abandonnees.add(l.remplace.date);
+      const deplacee = (choix.libresPlacees ?? []).includes(l.id) && !remplacees.has(l.date) && !donnees.resultats[l.date]?.terminee;
+      const fixe = deplacee ? seanceVraimentFaite(l) : l.remplace;
+      if (remplacees.has(fixe.date)) continue;
+      remplacees.set(fixe.date, l);
+      fixesLibres.push(fixe);
+    }
+    const commencees = resultats.filter((r) => r.terminee || !(abandonnees.has(r.date) || remplacees.has(r.date)));
+    const faites: SeancePlanifiee[] = choix.depuis ? [...commencees.map((r) => r.seance), ...fixesLibres] : [];
     const lundiSuivant = ajouterJours(semaine.fin, 1);
     const lundiSuivantPrevu = (donnees.choix[semaine.numero + 1]?.joursDisponibles ?? []).includes(lundiSuivant);
     const plan = planifierSemaine(cal, semaine.numero, choix, precedentes, faites, lundiSuivantPrevu);
@@ -191,6 +218,8 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
     if (contenu.courseEnCardioUtilisee) courseEnCardioApres = undefined;
     const seances: SeanceAffichee[] = contenu.seances.map((s) => {
       const resultat = donnees.resultats[s.date];
+      const libre = remplacees.get(s.date);
+      if (libre) return { seance: s, resultat, etat: 'remplacee', libre };
       if (resultat && nonFigee(resultat)) {
         // Le contenu suit le plan ; la saisie garde ses commentaires et ses décisions.
         compter(essaisFaits(resultat));
@@ -204,8 +233,14 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
       if (s.date >= aujourdhui) compter(s.contenu.essais);
       return { seance: s, etat: s.date < aujourdhui ? 'manquee' : 'a-faire' };
     });
+    // Séance remplacée dont le jour a changé dans le plan (rare) : on la retrouve par son type.
+    for (const libre of remplacees.values()) {
+      if (seances.some((s) => s.libre === libre)) continue;
+      const i = seances.findIndex((s) => s.seance.type === libre.remplace!.type && !s.resultat && !s.libre);
+      if (i >= 0) seances[i] = { seance: seances[i]!.seance, etat: 'remplacee', libre };
+    }
     // Séances saisies un jour qui n'est plus dans le plan (rare) : on les garde.
-    for (const r of resultats) {
+    for (const r of commencees) {
       if (!seances.some((s) => s.seance.date === r.date)) {
         compter(essaisFaits(r));
         seances.push({ seance: r.seance, resultat: r, etat: r.terminee ? 'faite' : 'en-cours' });
@@ -213,7 +248,7 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
     }
     seances.sort((a, b) => (a.seance.date < b.seance.date ? -1 : 1));
     precedentes = seances.map((s) => s.seance);
-    progression = apresSemaine(progression, semaine, seances, matchs);
+    progression = apresSemaine(progression, semaine, seances, autresJours);
     // Semaine finie sans le test prévu (séance manquée, ou A placée avant le sprint à 100 %) : report.
     if (semaine.fin < aujourdhui) {
       for (const r of semaine.retests) {
@@ -221,12 +256,17 @@ export function calculerSaison(calBase: Calendrier, donnees: Donnees, aujourdhui
         if (!seances.some((s) => s.resultat && contientTest(s.resultat, r.type))) reportes.push(r);
       }
     }
+    // Course ou jambes la veille dans une autre séance : conseil de prudence (décision du 22 décembre 2026).
+    for (const s of seances) {
+      if (s.seance.date >= aujourdhui && (s.etat === 'a-faire' || s.etat === 'en-cours')) s.conseil = conseilVeille(s.seance, donnees.seancesLibres);
+    }
     return {
       semaine,
       choix,
       plan,
       seances,
-      messages: [...(aVenir ? douleurs.alertes : []), ...messagesTests, ...plan.messages, ...contenu.messages],
+      libres,
+      messages: [...(aVenir ? douleurs.alertes : []), ...messagesTests, ...seances.flatMap((s) => s.conseil ?? []), ...plan.messages, ...contenu.messages],
       commencee: resultats.length > 0,
       progression: auDebut,
       legereDemandee: (donnees.legeresDemandees ?? []).includes(semaine.numero),
